@@ -22,6 +22,10 @@ Template:
   buy-and-hold, so as a long-term holder consider scaling down (e.g. to 50%) rather
   than selling everything until graduated exposure (#3) is researched. See the
   addendum in `research/notes/2026-12-16-baseline-audit.md`.
+- Robustness follow-up (`research/notes/2026-12-16-fci-robustness.md`): the FCI has
+  no general crash or volatility skill but has been right in tightening-driven bear
+  markets (1987, 2000, 2018, 2022). The current episode is of that type. The evidence
+  base is thin (about 4 decisive episodes), so keeping a core floor is reasonable.
 - Signal state: FCI 6.00 (Sep–Nov), trend off, model defensive.
 - Decision: pending (owner).
 - Review trigger: December close back above the 10MMA, or the FCI falling below 6.
