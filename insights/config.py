@@ -1,0 +1,51 @@
+"""All model configuration in one place."""
+from pathlib import Path
+
+START_DATE = "1980-01-01"
+
+OUTPUT_DIR = Path("docs")
+ASSET_DIR = OUTPUT_DIR / "assets"
+DATA_DIR = OUTPUT_DIR / "data"
+
+# Paulsen FCI thresholds (3-month average of the 8-component count)
+FCI_UPPER = 6  # restrictive: at or above this, the FCI filter is off
+FCI_LOWER = 2  # easy: plotted only, not used in a rule yet
+
+TREND_MA_MONTHS = 10
+
+# Cost per unit of position change (0.10% per full switch)
+COST_PER_TURNOVER = 0.001
+
+# FRED series. Monthly values are the last observation in each month.
+MAPPING = {
+    # Policy-linked variables
+    "10y_trsy": "DGS10",
+    "2y_trsy": "DGS2",
+    "fed_deficit": "MTSDS133FMS",
+    "real_m2": "M2REAL",
+    # Macro pressure variables
+    "oil": "WTISPLC",
+    "cpi": "CPIAUCSL",
+    "wage_nominal": "AHETPI",  # nominal $/hr; deflated by CPI in signals.py
+    # Charting / backtest
+    "recessions": "USREC",
+    "nasdaq100": "NASDAQ100",
+    "tbill_3m": "TB3MS",  # % annualised, monthly average
+}
+
+# Months by which each input is shifted before it is used in a signal, so the
+# signal for month t only contains data published by the end of month t.
+# Conservative approximations of the release calendars:
+#   CPI ~2 weeks after month end, M2 (H.6) ~4 weeks, Treasury Monthly Statement
+#   ~8 business days, wages with the jobs report (first Friday), WTI monthly
+#   average early next month. Market prices are known at month end.
+RELEASE_LAG_MONTHS = {
+    "10y_trsy": 0,
+    "2y_trsy": 0,
+    "fed_deficit": 1,
+    "real_m2": 1,
+    "oil": 1,
+    "cpi": 1,
+    "wage_nominal": 1,
+    "nasdaq100": 0,
+}

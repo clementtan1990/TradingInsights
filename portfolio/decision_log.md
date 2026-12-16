@@ -13,8 +13,21 @@ Template:
 - Invalidation / review trigger: <what would change the decision, and when to review>
 ```
 
+## 2026-12-16: QQQ signal check after the baseline fixes
+- Research view: on November 2026 data the model says **Cash / defensive** for
+  December. The NDX is below its 10MMA (27,065 vs 28,035) and the FCI is at 6.00,
+  exactly the threshold. The trend break is the more robust half of the call. The
+  FCI half depends on the corrected real-wage component and is on the threshold.
+  Since 2005 the overlay halved drawdowns but cost about 3.5%/yr against
+  buy-and-hold, so as a long-term holder consider scaling down (e.g. to 50%) rather
+  than selling everything until graduated exposure (#3) is researched. See the
+  addendum in `research/notes/2026-12-16-baseline-audit.md`.
+- Signal state: FCI 6.00 (Sep–Nov), trend off, model defensive.
+- Decision: pending (owner).
+- Review trigger: December close back above the 10MMA, or the FCI falling below 6.
+
 ## 2026-12-16: Baseline
 - Holdings: QQQ 50 sh, BYD 200 sh.
 - Research view: see `research/notes/2026-12-16-baseline-audit.md`.
-- Dashboard (Oct-2026 data): FCI 3m avg 5.33 (< 6), NDX above its 10MMA → model says risk-on.
+- Old dashboard (Oct-2026 data, before the fixes): FCI 3m avg 5.33 (< 6), NDX above its 10MMA → model said risk-on.
 - Decision: pending.

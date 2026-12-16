@@ -17,7 +17,9 @@ All decisions are recorded in `portfolio/decision_log.md`.
 
 | Path | What it is |
 |---|---|
-| `paulsenFCI.py` | Builds the dashboard: Jim Paulsen's 8-component Financial Conditions count (3-month average) + a Nasdaq-100 10-month moving-average trend filter, a backtest and charts |
+| `paulsenFCI.py` | Entry point that builds the dashboard |
+| `insights/` | `config.py` (series, release lags, thresholds, costs), `data.py` (FRED download, month-end panel), `signals.py` (Paulsen 8-component FCI), `backtest.py` (overlay strategies, metrics), `report.py` (charts, HTML) |
+| `tests/` | pytest suite, runs offline |
 | `docs/` | GitHub Pages output (`index.html`, `assets/*.png`, `data/*.csv`). **Generated: do not hand-edit** |
 | `.github/workflows/monthly_dashboard.yml` | Rebuilds `docs/` on the 20th of each month (needs the `FRED_API_KEY` secret) and pushes to `main` |
 | `research/` | Research notes, the idea backlog, the note template |
@@ -57,12 +59,14 @@ links the note in the commit message and moves the backlog item to Done.
 ## Dev
 
 ```bash
-pip install -r requirements.txt
-FRED_API_KEY=... python paulsenFCI.py
+pip install -r requirements.txt pytest
+python -m pytest -q
+python paulsenFCI.py   # uses FRED_API_KEY if set, else FRED's keyless CSV download
 ```
 
-FRED needs an API key. If it is unavailable in a session, work from the cached
-CSVs in `docs/data/` and say so.
+The keyless download needs `fred.stlouisfed.org` to be reachable (it is allowed in
+the "TradingInsights" cloud environment). Run local builds in a scratch copy. The
+workflow is the only writer of `docs/` on `main`.
 
 Nothing in this repo is licensed financial advice. It supports the owner's own
 decisions.

@@ -3,7 +3,7 @@
 - Date: 2026-12-16
 - Author: investment-researcher (initial setup)
 - Backlog items: #1, #2
-- Verdict: **adopt** the integrity fixes (#1). **needs-more-data** on whether FCI adds value over the trend filter alone (#2).
+- Verdict: **adopt** the integrity fixes (#1): **implemented 2026-12-16** (see the addendum at the end). **needs-more-data** on whether the FCI adds value over the trend filter alone (#2).
 
 ## Question
 Can the current dashboard be trusted to back QQQ exposure decisions, and where are
@@ -74,9 +74,8 @@ Reading:
    switch, becomes an exposure tier (#3) or gets replaced or augmented by faster,
    unrevised market indicators such as credit spreads (#4) and claims (#5).
 
-**Current state for decisions (October 2026 data):** FCI 5.33, falling from a
-higher level, below the 6 threshold. The NDX is above its 10MMA. The model says
-risk-on. This is consistent with **holding the full QQQ position**. No sell signal.
+**Current state for decisions:** superseded. See the addendum: on November 2026
+data the model says defensive.
 
 ## Implementation spec (#1)
 - **Incomplete month:** after downloading, drop any month whose period has not
@@ -99,6 +98,68 @@ risk-on. This is consistent with **holding the full QQQ position**. No sell sign
   differs from the previous row. A test shows that moving a CPI observation forward
   one month changes the signal no earlier than the lagged date. The metrics table has
   4 rows: buy-and-hold, 10MMA only, FCI only and FCI + 10MMA.
+
+## Addendum, 2026-12-16: results after implementing #1
+
+Implemented in the `insights/` package (`paulsenFCI.py` is now the entry point).
+The build used real FRED data downloaded on 2026-12-16 through FRED's keyless CSV
+endpoint.
+
+### Extra bug found while implementing: the real-wage component never fired
+`AHETPI` is **nominal** dollars per hour, not real. Nominal wages almost never fall
+over 12 months, so `real_wage_lower` was 0 in **every month since 1980**. The "8
+component" FCI was really a 7-component count. It is now deflated by CPI, and the
+component is restrictive in about 43% of months.
+
+The fix adds about 0.4 to the FCI on average, so **the threshold of 6 is now
+effectively stricter than before**. Re-examining the threshold belongs to item #2.
+
+### Backtest, Nov-1986 to Nov-2026 (481 months)
+T-bill cash, 0.10% per switch, release-lagged, real wages, price-only NDX.
+
+| Strategy | CAGR | Vol | Sharpe (xs T-bill) | Max DD | Time in mkt | Switches |
+|---|---|---|---|---|---|---|
+| Buy & hold NDX | 13.9% | 23.5% | 0.55 | -81% | 100% | 0 |
+| 10MMA only | 12.1% | 17.1% | 0.58 | -29% | 74% | 67 |
+| FCI < 6 only | 13.9% | 19.8% | 0.61 | -68% | 77% | 21 |
+| FCI + 10MMA | 11.3% | 13.8% | 0.63 | -25% | 58% | 70 |
+
+What each fix did to FCI + 10MMA (T-bills and costs included in every row):
+
+| Variant | FCI Sep / Oct / Nov 2026 | CAGR | Max DD | Sharpe |
+|---|---|---|---|---|
+| No lags, nominal wage (old logic) | 5.00 / 5.33 / n/a | 11.8% | -25% | 0.64 |
+| Release lags only | 5.33 / 5.33 / 5.33 | 11.8% | -25% | 0.63 |
+| Real wage only | 5.67 / 6.00 / n/a | 11.2% | -25% | 0.62 |
+| Both (now live) | 6.00 / 6.00 / 6.00 | 11.3% | -25% | 0.63 |
+
+Threshold sensitivity, both fixes (CAGR / max DD / Sharpe / time in market):
+- 5: FCI-only 10.9% / -68% / 0.48 / 65%. FCI + 10MMA 9.4% / -25% / 0.53 / 48%.
+- 6: FCI-only 13.9% / -68% / 0.61 / 77%. FCI + 10MMA 11.3% / -25% / 0.63 / 58%.
+- 7: FCI-only 14.5% / -80% / 0.60 / 90%. FCI + 10MMA 13.0% / -25% / 0.67 / 69%.
+
+Sub-periods (CAGR / max DD):
+- 1986–2004: buy & hold 14.2% / -81%, 10MMA 15.2% / -29%, FCI + 10MMA 12.8% / -24%.
+- 2005–2026: buy & hold 13.7% / -50%, 10MMA 9.5% / -25%, FCI + 10MMA 10.2% / -25%.
+
+Reading:
+- The release-lag fix turned out to matter little to the backtest. Moving the
+  monthly macro inputs by one month barely changes a 12-month-change signal.
+- **The trend filter carries the drawdown protection.** The FCI changes risk-adjusted
+  returns at the margin. Since 2005 both overlays gave up about 3.5–4%/yr against
+  buy-and-hold for halving the drawdown. That is a high price for a long-term
+  holder, which supports graduated exposure (#3) over binary switching.
+- A threshold of 7 looks better than 6 after the wage fix, but that is an in-sample
+  observation. Do not change it without the out-of-sample work in #2.
+
+### Signal state, November 2026 data (for December positioning)
+- NDX closed November at 27,065, **below** its 10MMA (28,035). The trend filter is off.
+- FCI 3m average **6.00**, exactly at the threshold, and the monthly count has been 6
+  for five months. The FCI filter is off. Restrictive components: 10y and 2y yields
+  higher, curve flatter, oil higher, CPI inflation higher, real wages lower.
+- **Model: Cash / defensive.** Note that the FCI half of the call depends on the
+  real-wage fix and sits on the threshold. The trend break alone also gives
+  defensive under the current rule.
 
 ## Sources
 - Repo code `paulsenFCI.py`; cached outputs in `docs/data/` (generated 2026-11-20).
