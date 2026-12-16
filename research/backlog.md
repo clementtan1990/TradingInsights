@@ -16,5 +16,4 @@ Priorities reflect the 2026-12-16 baseline audit (`notes/2026-12-16-baseline-aud
 | 8 | Paulsen component weighting (note: the real-wage component was dead until 2026-12-16) / which of the 8 carry signal | Some components may be noise or redundant (10y and 2y) | P2 | todo | |
 | 9 | BYD position review: thesis, valuation, risks, hold/trim/exit, sizing, triggers | Position bought on a whim with no thesis | P0 | todo | |
 | 10 | Account-level: QQQ vehicle and tax for a non-US holder (US estate tax, 30% dividend withholding vs Irish-domiciled UCITS Nasdaq-100 ETFs) | Can matter more than any timing signal | P2 | todo | |
-
 | 11 | Votes framework: registry of {0,1} votes, composite exposure = floor + (1-floor) x mean(votes), per-vote diagnostics, episode-coverage matrix | Makes adding indicators a small, testable change; spec in fci-robustness note | P0 | adopt (awaiting owner approval) | fci-robustness |
