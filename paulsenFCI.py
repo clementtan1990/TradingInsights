@@ -8,14 +8,8 @@ import pandas as pd
 from insights.backtest import build_strategy_panel, metrics_table
 from insights.config import ASSET_DIR, COST_PER_TURNOVER, DATA_DIR, MAPPING, OUTPUT_DIR, START_DATE
 from insights.data import build_monthly_panel, load_raw_series, realised_vol_monthly
-from insights.report import (
-    build_dashboard_html,
-    forward_returns_by_quartile,
-    latest_signal_row,
-    plot_drawdown,
-    plot_fci_vs_nasdaq,
-    plot_strategy_equity,
-)
+from insights import charts
+from insights.report import build_dashboard_html, latest_signal_row
 from insights.signals import build_paulsen_fci
 from insights.votes import append_shadow_log, compute_votes, shadow_performance, suite_backtest, suite_exposures
 
@@ -50,12 +44,26 @@ def main():
     panel.to_csv(DATA_DIR / "strategy_panel.csv")
     metrics.to_csv(DATA_DIR / "backtest_metrics.csv")
 
-    plot_fci_vs_nasdaq(panel)
-    plot_strategy_equity(panel)
-    plot_drawdown(panel)
-    forward_returns_by_quartile(panel)
+    # Charts
+    R = charts.strategy_returns(panel, exposures)
+    charts.plot_recent(panel)
+    charts.plot_fci_vs_nasdaq(panel)
+    charts.plot_equity(R)
+    charts.plot_drawdown(R)
+    charts.plot_exposure_history(exposures)
+    charts.plot_vote_heatmap(votes, exposures)
+    track, base_rate, coverage = charts.vote_track_record(panel, votes, exposures)
+    charts.plot_vote_track_record(track, base_rate, coverage)
+    track.assign(base_rate=base_rate).to_csv(DATA_DIR / "vote_track_record.csv")
+    coverage.to_csv(DATA_DIR / "vote_episode_coverage.csv")
+    perf_chart = charts.plot_shadow_performance(shadow_perf)
+    for name in charts.OBSOLETE_ASSETS:  # charts the dashboard no longer shows
+        (ASSET_DIR / name).unlink(missing_ok=True)
+    (DATA_DIR / "forward_returns_by_fci_quartile.csv").unlink(missing_ok=True)
+
     build_dashboard_html(panel, metrics, last_obs, flags,
-                         suite=dict(votes=votes, exposures=exposures, log=shadow_log, perf=shadow_perf, metrics=suite_metrics))
+                         suite=dict(votes=votes, exposures=exposures, log=shadow_log, perf=shadow_perf,
+                                    metrics=suite_metrics, perf_chart=perf_chart))
 
     latest = latest_signal_row(panel)
     print("\nDashboard generated successfully.")

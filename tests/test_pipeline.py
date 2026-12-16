@@ -116,3 +116,45 @@ def test_strategy_panel_end_to_end():
     for key in ["buy_hold", "trend", "fci", "fci_trend"]:
         assert panel.loc[panel["in_sample"], f"{key}_ret"].notna().all()
     assert panel["in_sample"].sum() > 30
+
+
+# ---------- charts ----------
+
+def test_forward_max_drawdown_and_episodes():
+    from insights.charts import drawdown_episodes, forward_max_drawdown
+    px = pd.Series([100, 110, 90, 80, 120, 130, 100, 140], index=months(8), dtype=float)
+    f = forward_max_drawdown(px, horizon=2)
+    assert f.iloc[0] == pytest.approx(90 / 100 - 1)       # worst of t+1..t+2
+    assert f.iloc[1] == pytest.approx(80 / 110 - 1)
+    assert f.iloc[-2:].isna().all()                        # no full window: not scored
+    eps = drawdown_episodes(px, depth=-0.20, merge_gap=1)
+    assert len(eps) == 2                                   # 110 -> 80 (-27%), then 130 -> 100 (-23%)
+    assert eps.iloc[0].peak == px.index[1] and eps.iloc[0].depth == pytest.approx(80 / 110 - 1)
+    assert eps.iloc[1].peak == px.index[5] and eps.iloc[1].trough == px.index[6]
+    # a second crash inside a long bear market (never back to the old high) still counts
+    bear = pd.Series([100, 50, 60, 70, 75, 50, 55], index=months(7), dtype=float)
+    assert len(drawdown_episodes(bear, depth=-0.20, window=3, merge_gap=0)) == 2
+
+
+def test_charts_render_on_synthetic_data(tmp_path, monkeypatch):
+    import insights.charts as charts
+    from insights.votes import compute_votes, suite_exposures
+    monkeypatch.setattr(charts, "ASSET_DIR", tmp_path)
+    raw = synthetic_raw(n=180)
+    raw["gs10"] = raw["10y_trsy"]
+    df, _, _, fci = build_paulsen_fci(raw)
+    panel = build_strategy_panel(df, fci)
+    rvol = pd.Series(np.linspace(0.1, 0.4, len(df)), index=df.index)
+    V = compute_votes(df, fci, rvol)
+    E = suite_exposures(V)
+    R = charts.strategy_returns(panel, E)
+    assert list(R.columns) == ["buy_hold", "trend", "live", "suite_v1", "suite_v1_core50"]
+    charts.plot_recent(panel); charts.plot_fci_vs_nasdaq(panel); charts.plot_equity(R); charts.plot_drawdown(R)
+    charts.plot_exposure_history(E); charts.plot_vote_heatmap(V, E)
+    stats, base, cov = charts.vote_track_record(panel, V, E)
+    charts.plot_vote_track_record(stats, base, cov)
+    perf = pd.DataFrame({"held_month": ["2026-01", "2026-02"], **{k: [0.01, -0.02] for k in
+                         ["buy_hold", "live", "suite_v1", "suite_v1_core50"]}})
+    assert charts.plot_shadow_performance(perf) and not charts.plot_shadow_performance(perf.iloc[:1])
+    assert {"recent.png", "fci_vs_nasdaq.png", "strategy_equity_curve.png", "drawdown.png", "exposure_history.png",
+            "vote_heatmap.png", "vote_track_record.png", "shadow_performance.png"} <= {p.name for p in tmp_path.iterdir()}

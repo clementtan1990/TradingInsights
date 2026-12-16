@@ -1,19 +1,11 @@
-"""Charts and the static HTML dashboard."""
+"""Static HTML dashboard."""
 import re
 from datetime import datetime, timezone
 from html import escape
 
-import matplotlib
+import pandas as pd
 
-matplotlib.use("Agg")
-import matplotlib.dates as mdates  # noqa: E402
-import matplotlib.patches as mpatches  # noqa: E402
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-
-from .backtest import STRATEGIES  # noqa: E402
-from .config import ASSET_DIR, COST_PER_TURNOVER, DATA_DIR, FCI_LOWER, FCI_UPPER, MAPPING, OUTPUT_DIR, RELEASE_LAG_MONTHS  # noqa: E402
+from .config import COST_PER_TURNOVER, MAPPING, OUTPUT_DIR, RELEASE_LAG_MONTHS
 
 # Display names. Short labels and headings use capitalised words; explanatory notes stay as sentences.
 SERIES_LABELS = {
@@ -46,127 +38,6 @@ def title_case(text: str) -> str:
         return w if w in _KEEP_LOWER else w[0].upper() + w[1:]
     text = re.sub(r"\b(?:fci|cpi|m2|qqq|nber)\b", lambda m: _UPPER[m.group(0)], text)
     return re.sub(r"(?<![\w'/])[a-z][a-z']*(?![\w/])", fix, text)
-
-
-STRATEGY_COLORS = {
-    "buy_hold": "#7a7a7a",
-    "trend": "#e08a1e",
-    "fci": "#8a5cc2",
-    "fci_trend": "#1f6fb2",
-}
-
-
-def shade_periods(ax, flag: pd.Series, color="grey", alpha=0.2):
-    flag = flag.fillna(False).astype(bool)
-    in_period, start = False, None
-    for date, value in flag.items():
-        if value and not in_period:
-            start, in_period = date, True
-        elif not value and in_period:
-            ax.axvspan(start, date, color=color, alpha=alpha, linewidth=0)
-            in_period = False
-    if in_period:
-        ax.axvspan(start, flag.index[-1], color=color, alpha=alpha, linewidth=0)
-
-
-def plot_fci_vs_nasdaq(panel: pd.DataFrame):
-    data = panel.dropna(subset=["fci", "nasdaq100", "ndx_10mma"]).copy()
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(14, 8), sharex=True, gridspec_kw={"height_ratios": [1, 1.25]})
-
-    recession_flag = data["recessions"] == 1
-    restrictive_flag = data["fci"] >= FCI_UPPER
-    shade_periods(ax1, recession_flag, color="grey", alpha=0.22)
-    shade_periods(ax2, recession_flag, color="grey", alpha=0.22)
-    shade_periods(ax2, restrictive_flag, color="tab:red", alpha=0.08)
-
-    fci_line, = ax1.plot(data.index, data["fci"], linewidth=1.8, label="FCI 3m Average (Release-Lagged)")
-    upper_line = ax1.axhline(FCI_UPPER, linestyle="--", linewidth=1.2, color="red", label=f"Restrictive Threshold: {FCI_UPPER}")
-    lower_line = ax1.axhline(FCI_LOWER, linestyle="--", linewidth=1.2, color="green", label=f"Easy Threshold: {FCI_LOWER}")
-    recession_patch = mpatches.Patch(color="grey", alpha=0.22, label="NBER Recession")
-    ax1.set_title("Financial Conditions Index vs Nasdaq 100")
-    ax1.set_ylabel("FCI Count")
-    ax1.set_ylim(-0.25, 8.25)
-    ax1.grid(True, alpha=0.3)
-    ax1.legend(handles=[fci_line, upper_line, lower_line, recession_patch], loc="upper left")
-
-    ndx_line, = ax2.plot(data.index, data["nasdaq100"], linewidth=1.8, label="Nasdaq 100")
-    ma_line, = ax2.plot(data.index, data["ndx_10mma"], linewidth=1.4, label="10MMA")
-    restrictive_patch = mpatches.Patch(color="tab:red", alpha=0.08, label=f"FCI ≥ {FCI_UPPER}")
-    ax2.set_yscale("log")
-    ax2.set_ylabel("Nasdaq 100, Log Scale")
-    ax2.grid(True, alpha=0.3)
-    ax2.legend(handles=[ndx_line, ma_line, recession_patch, restrictive_patch], loc="upper left")
-    ax2.xaxis.set_major_locator(mdates.YearLocator(base=5))
-    ax2.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
-    ax2.xaxis.set_minor_locator(mdates.YearLocator(base=1))
-
-    fig.tight_layout()
-    fig.savefig(ASSET_DIR / "fci_vs_nasdaq.png", dpi=160)
-    plt.close(fig)
-
-
-def _plot_strategies(panel, suffix, title, ylabel, filename, log=False, legend_loc="upper left"):
-    data = panel[panel["in_sample"]]
-    fig, ax = plt.subplots(figsize=(14, 6 if log else 5))
-    for key, label in STRATEGIES.items():
-        lw = 2.0 if key == "fci_trend" else 1.3
-        ax.plot(data.index, data[f"{key}_{suffix}"], label=label, color=STRATEGY_COLORS[key], linewidth=lw)
-    if log:
-        ax.set_yscale("log")
-    ax.set_title(title)
-    ax.set_ylabel(ylabel)
-    ax.grid(True, alpha=0.3)
-    ax.legend(loc=legend_loc)
-    fig.tight_layout()
-    fig.savefig(ASSET_DIR / filename, dpi=160)
-    plt.close(fig)
-
-
-def plot_strategy_equity(panel):
-    _plot_strategies(panel, "equity", "Strategy Equity Curve (Cash Earns T-Bills, Net Of Costs)",
-                     "Growth Of $1, Log Scale", "strategy_equity_curve.png", log=True)
-
-
-def plot_drawdown(panel):
-    _plot_strategies(panel, "dd", "Drawdown", "Drawdown", "drawdown.png", legend_loc="lower left")
-
-
-def forward_returns_by_quartile(panel: pd.DataFrame):
-    """Note: quartile cut-offs use the full sample and windows overlap, so this
-    is descriptive, not a tradable test."""
-    data = panel.dropna(subset=["fci", "nasdaq100"]).copy()
-    q1, q2, q3 = data["fci"].quantile([0.25, 0.50, 0.75])
-    labels = ["Q1 Easiest", "Q2", "Q3", "Q4 Tightest"]
-    data["fci_quartile"] = pd.cut(data["fci"], [-np.inf, q1, q2, q3, np.inf], labels=labels)
-
-    horizons = [1, 3, 6, 12]
-    rows = []
-    for h in horizons:
-        fwd = data["nasdaq100"].shift(-h) / data["nasdaq100"] - 1
-        for q in labels:
-            sub = fwd[data["fci_quartile"] == q].dropna()
-            rows.append({"horizon": f"{h}m", "quartile": q, "obs": len(sub), "avg_return": sub.mean(),
-                         "median_return": sub.median(), "hit_rate": (sub > 0).mean()})
-    summary = pd.DataFrame(rows)
-    summary.to_csv(DATA_DIR / "forward_returns_by_fci_quartile.csv", index=False)
-
-    pivot = summary.pivot(index="quartile", columns="horizon", values="avg_return").loc[labels, ["1m", "3m", "6m", "12m"]]
-    fig, ax = plt.subplots(figsize=(11, 6))
-    x = np.arange(len(labels))
-    width = 0.18
-    for i, h in enumerate(["1m", "3m", "6m", "12m"]):
-        ax.bar(x + (i - 1.5) * width, pivot[h], width, label=h)
-    ax.axhline(0, linewidth=1)
-    ax.set_xticks(x)
-    ax.set_xticklabels(labels)
-    ax.set_title("Nasdaq 100 Average Forward Returns By FCI Quartile")
-    ax.set_ylabel("Average Forward Return")
-    ax.grid(True, axis="y", alpha=0.3)
-    ax.legend(title="Horizon")
-    fig.tight_layout()
-    fig.savefig(ASSET_DIR / "ndx_forward_returns_by_fci_quartile.png", dpi=160)
-    plt.close(fig)
-    return summary
 
 
 def format_pct(x):
@@ -218,6 +89,8 @@ def suite_card(suite: dict) -> str:
             perf_html = ("<table><tr><th>Since Inception (" + str(len(perf)) + " month(s))</th><th>Return</th></tr>"
                          + "".join(f"<tr><td>{escape(SUITE_LABELS[k])}</td><td>{v:.1%}</td></tr>" for k, v in cum.items()) + "</table>")
         tail = log.tail(12)[["signal_month", "logged_on", "trend", "fci", "curve", "volscale", "live", "suite_v1", "suite_v1_core50"]]
+        if suite.get("perf_chart"):
+            perf_html += "<img src='assets/shadow_performance.png' alt='Shadow record cumulative return'>"
         log_html = (f"<p class='note'>Forward record started {escape(str(log['signal_month'].iloc[0]))}. Rows are appended monthly and never "
                     f"rewritten (<code>data/shadow_log.csv</code>).</p>" + perf_html + tail.rename(columns=LOG_HEADERS).to_html(index=False, border=0))
 
@@ -281,7 +154,7 @@ def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: p
         .metric {{ background: #fafafa; padding: 12px; border-radius: 8px; border: 1px solid #ddd; }}
         .metric-label {{ font-size: 12px; color: #666; }}
         .metric-value {{ font-size: 22px; font-weight: bold; margin-top: 4px; }}
-        img {{ width: 100%; max-width: 1200px; border: 1px solid #ddd; border-radius: 6px; background: white; }}
+        img {{ width: 100%; max-width: 1000px; display: block; margin: 8px 0; border: 1px solid #ddd; border-radius: 6px; background: white; }}
         table {{ border-collapse: collapse; width: 100%; background: white; }}
         th, td {{ border: 1px solid #ddd; padding: 8px; text-align: right; white-space: nowrap; }}
         th:first-child, td:first-child {{ text-align: left; }}
@@ -326,24 +199,44 @@ def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: p
 </div>
 
 <div class="card">
+    <h2>Votes And Exposure Over Time</h2>
+    <img src="assets/vote_heatmap.png" alt="Votes over the last 24 months">
+    <img src="assets/exposure_history.png" alt="QQQ exposure by rule, last 10 years">
+    <p class="note">Each column is a signal month; the exposure it sets is held the following month.</p>
+</div>
+
+<div class="card">
+    <h2>Last 3 Years</h2>
+    <img src="assets/recent.png" alt="Nasdaq 100, 10-month average and FCI, last 3 years">
+    <p class="note">Shaded months are when the live rule (FCI and trend both on) said hold cash.</p>
+</div>
+
+<div class="card">
     <h2>FCI vs Nasdaq 100</h2>
-    <img src="assets/fci_vs_nasdaq.png">
+    <img src="assets/fci_vs_nasdaq.png" alt="FCI and Nasdaq 100 since 1986">
 </div>
 
 <div class="card">
     <h2>Strategy Equity Curve</h2>
-    <img src="assets/strategy_equity_curve.png">
+    <img src="assets/strategy_equity_curve.png" alt="Growth of $1 by strategy and relative to buy and hold">
+    <p class="note">All of this is in-sample: the rules were chosen with this history in view. The forward
+    (out-of-sample) record is the shadow log above.</p>
 </div>
 
 <div class="card">
     <h2>Drawdown</h2>
-    <img src="assets/drawdown.png">
+    <img src="assets/drawdown.png" alt="Drawdown by strategy">
 </div>
 
 <div class="card">
-    <h2>Nasdaq Forward Returns By FCI Quartile</h2>
-    <img src="assets/ndx_forward_returns_by_fci_quartile.png">
-    <p class="note">Descriptive only: quartile cut-offs use the full sample and the forward windows overlap.</p>
+    <h2>Vote Track Record</h2>
+    <img src="assets/vote_track_record.png" alt="Chance of a 20% fall by vote, and episode coverage">
+    <p class="note">Top: how often a 20%+ fall followed within 12 months when each vote was on versus off,
+    using month-end closes. A useful vote shows a clearly higher bar when off. Bottom: whether the vote turned off
+    at the market peak or within 3 months after it. Falls are measured on month-end closes from the trailing 12-month
+    high, so fast crashes that recovered within the month (1998, 2020) don't appear. "Low Vol" is the volatility
+    scaler at full size; "Suite v1 &ge; 50%" treats the suite as on when it holds at least half. This looks back with
+    hindsight to judge the votes; it is not a signal. See <code>research/scorecard.md</code> for the full tests.</p>
 </div>
 
 <div class="card">

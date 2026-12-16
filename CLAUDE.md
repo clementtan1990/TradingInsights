@@ -18,7 +18,7 @@ All decisions are recorded in `portfolio/decision_log.md`.
 | Path | What it is |
 |---|---|
 | `paulsenFCI.py` | Entry point that builds the dashboard |
-| `insights/` | `config.py` (series, release lags, thresholds, costs), `data.py` (FRED download, month-end panel), `signals.py` (Paulsen 8-component FCI), `votes.py` (indicator votes, suites, append-only shadow log), `backtest.py` (overlay strategies, metrics), `report.py` (charts, HTML) |
+| `insights/` | `config.py` (series, release lags, thresholds, costs), `data.py` (FRED download, month-end panel), `signals.py` (Paulsen 8-component FCI), `votes.py` (indicator votes, suites, append-only shadow log), `backtest.py` (overlay strategies, metrics), `charts.py` (dashboard charts), `report.py` (HTML) |
 | `tests/` | pytest suite, runs offline |
 | `docs/` | GitHub Pages output (`index.html`, `assets/*.png`, `data/*.csv`). **Generated: do not hand-edit** |
 | `.github/workflows/monthly_dashboard.yml` | Rebuilds `docs/` on the 20th of each month (needs the `FRED_API_KEY` secret) and pushes to `main` |
