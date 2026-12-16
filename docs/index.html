@@ -12,7 +12,7 @@
         .metric { background: #fafafa; padding: 12px; border-radius: 8px; border: 1px solid #ddd; }
         .metric-label { font-size: 12px; color: #666; }
         .metric-value { font-size: 22px; font-weight: bold; margin-top: 4px; }
-        img { width: 100%; max-width: 1200px; border: 1px solid #ddd; border-radius: 6px; background: white; }
+        img { width: 100%; max-width: 1000px; display: block; margin: 8px 0; border: 1px solid #ddd; border-radius: 6px; background: white; }
         table { border-collapse: collapse; width: 100%; background: white; }
         th, td { border: 1px solid #ddd; padding: 8px; text-align: right; white-space: nowrap; }
         th:first-child, td:first-child { text-align: left; }
@@ -28,7 +28,7 @@
 <body>
 
 <h1>Financial Conditions Index Dashboard</h1>
-<p>Last Updated: 2026-12-16 12:42 UTC</p>
+<p>Last Updated: 2026-12-16 13:15 UTC</p>
 
 <div class="card">
     <h2>Current Regime</h2>
@@ -169,24 +169,44 @@
 </div>
 
 <div class="card">
+    <h2>Votes And Exposure Over Time</h2>
+    <img src="assets/vote_heatmap.png" alt="Votes over the last 24 months">
+    <img src="assets/exposure_history.png" alt="QQQ exposure by rule, last 10 years">
+    <p class="note">Each column is a signal month; the exposure it sets is held the following month.</p>
+</div>
+
+<div class="card">
+    <h2>Last 3 Years</h2>
+    <img src="assets/recent.png" alt="Nasdaq 100, 10-month average and FCI, last 3 years">
+    <p class="note">Shaded months are when the live rule (FCI and trend both on) said hold cash.</p>
+</div>
+
+<div class="card">
     <h2>FCI vs Nasdaq 100</h2>
-    <img src="assets/fci_vs_nasdaq.png">
+    <img src="assets/fci_vs_nasdaq.png" alt="FCI and Nasdaq 100 since 1986">
 </div>
 
 <div class="card">
     <h2>Strategy Equity Curve</h2>
-    <img src="assets/strategy_equity_curve.png">
+    <img src="assets/strategy_equity_curve.png" alt="Growth of $1 by strategy and relative to buy and hold">
+    <p class="note">All of this is in-sample: the rules were chosen with this history in view. The forward
+    (out-of-sample) record is the shadow log above.</p>
 </div>
 
 <div class="card">
     <h2>Drawdown</h2>
-    <img src="assets/drawdown.png">
+    <img src="assets/drawdown.png" alt="Drawdown by strategy">
 </div>
 
 <div class="card">
-    <h2>Nasdaq Forward Returns By FCI Quartile</h2>
-    <img src="assets/ndx_forward_returns_by_fci_quartile.png">
-    <p class="note">Descriptive only: quartile cut-offs use the full sample and the forward windows overlap.</p>
+    <h2>Vote Track Record</h2>
+    <img src="assets/vote_track_record.png" alt="Chance of a 20% fall by vote, and episode coverage">
+    <p class="note">Top: how often a 20%+ fall followed within 12 months when each vote was on versus off,
+    using month-end closes. A useful vote shows a clearly higher bar when off. Bottom: whether the vote turned off
+    at the market peak or within 3 months after it. Falls are measured on month-end closes from the trailing 12-month
+    high, so fast crashes that recovered within the month (1998, 2020) don't appear. "Low Vol" is the volatility
+    scaler at full size; "Suite v1 &ge; 50%" treats the suite as on when it holds at least half. This looks back with
+    hindsight to judge the votes; it is not a signal. See <code>research/scorecard.md</code> for the full tests.</p>
 </div>
 
 <div class="card">
