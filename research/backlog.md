@@ -26,3 +26,4 @@ Priorities reflect the 2026-12-16 baseline audit (`notes/2026-12-16-baseline-aud
 | 18 | Batch 2: valuation for core-floor sizing (CAPE / earnings yield vs T-bills) | Long-horizon expected returns; needs a Shiller data source | P2 | todo | |
 | 19 | Batch 2: dollar trend, Fed funds direction, breadth (if data) | Diversify families | P2 | todo | |
 | 20 | Validate RAAM ranked ETF rotation (Giordano 2018) | Done: claims not reproducible; post-publication Sharpe 0.22 vs QQQ 0.80 → rejected | P1 | rejected | raam-ranked-momentum |
+| 21 | Platform cost analysis: Syfe vs FSMOne | Done: QQQ overlay/suite <0.25%/yr on both, Syfe cheapest; UCITS route mainly for US estate-tax exposure >USD 60k | P1 | done | platform-costs-syfe-fsmone |

@@ -1,0 +1,14 @@
+QQQ last close: 631.80  -> 50 shares = USD 31,590
+  size                        platform                               strategy  orders_yr  commission  spread  annual_usd annual_pct  fx_one_time_usd
+ 35000 Syfe Brokerage (US-listed ETFs)       Live QQQ overlay (FCI AND trend)        3.5         0.0      12          13     0.037%               42
+ 35000 Syfe Brokerage (US-listed ETFs) Suite v1 (10% steps, QQQ + T-bill ETF)       16.0         0.0      18          19     0.053%               42
+ 35000 Syfe Brokerage (US-listed ETFs)                 RAAM (12-ETF rotation)       36.0         0.0     161         165     0.471%               42
+ 35000         FSMOne (US-listed ETFs)       Live QQQ overlay (FCI AND trend)        3.5        13.3      12          26     0.075%              228
+ 35000         FSMOne (US-listed ETFs) Suite v1 (10% steps, QQQ + T-bill ETF)       16.0        60.8      18          80     0.227%              228
+ 35000         FSMOne (US-listed ETFs)                 RAAM (12-ETF rotation)       36.0       136.8     161         302     0.862%              228
+100000 Syfe Brokerage (US-listed ETFs)       Live QQQ overlay (FCI AND trend)        3.5         0.0      35          37     0.037%              120
+100000 Syfe Brokerage (US-listed ETFs) Suite v1 (10% steps, QQQ + T-bill ETF)       16.0         0.0      50          53     0.053%              120
+100000 Syfe Brokerage (US-listed ETFs)                 RAAM (12-ETF rotation)       36.0         0.0     461         471     0.471%              120
+100000         FSMOne (US-listed ETFs)       Live QQQ overlay (FCI AND trend)        3.5        13.3      35          51     0.051%              650
+100000         FSMOne (US-listed ETFs) Suite v1 (10% steps, QQQ + T-bill ETF)       16.0        60.8      50         114     0.114%              650
+100000         FSMOne (US-listed ETFs)                 RAAM (12-ETF rotation)       36.0       136.8     461         608     0.608%              650
