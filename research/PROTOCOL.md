@@ -14,6 +14,9 @@ goes through the same tests, so results are comparable and cannot be cherry-pick
 - **Families:** a vote belongs to one family: price/trend, policy (FCI),
   credit, labour/recession, volatility or valuation. The suite should hold **at most
   one or two votes per family**, so each family covers a different failure mode.
+- **Risk-off money:** held in the brokerage's high-interest cash account (owner
+  preference). Backtests model it as 3-month T-bills (TB3MS). If the account's rate
+  sits clearly below T-bills, reduce the modelled cash return to match.
 - **Exposure:** `exposure = floor + (1 − floor) × mean(votes)`. The default weights are
   equal, and the floor (for example 50% for a long-term core) is the owner's choice.
   The live rule today is the special case "FCI AND trend" with a floor of 0.

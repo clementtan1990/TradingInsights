@@ -21,7 +21,7 @@ Priorities reflect the 2026-12-16 baseline audit (`notes/2026-12-16-baseline-aud
 | 13 | Display-only credit panel on the dashboard (BAA10Y vs 12m MA) | Context for decisions; not in the model | P2 | spec ready (optional) | credit-spreads |
 | 14 | Indicator suite programme: batch 1 (momentum, vol targeting, unemployment, claims, Sahm, curve, credit, FCI) | Done: none adopted; vol targeting and curve are candidates; suite v1 proposed for shadow tracking | P0 | done | indicator-suite-batch1 |
 | 15 | Votes framework + shadow suites + append-only shadow log (extends #11) | Builds forward out-of-sample evidence; spec in batch-1 note | P0 | adopt (awaiting owner approval) | indicator-suite-batch1 |
-| 16 | Batch 2: risk-off asset (T-bills vs intermediate Treasuries vs momentum-selected {Treasuries, gold, T-bills}) | Where exposure goes when risk-off may matter as much as timing; the one transferable idea from RAAM; 2022 is the key test | P1 | todo | raam-ranked-momentum |
+| 16 | Risk-off destination | Owner decision 2026-12-16: risk-off money sits in the brokerage's high-interest cash account (modelled as T-bills, TB3MS). Bonds/gold rotation not pursued | – | closed (owner preference) | raam-ranked-momentum |
 | 17 | Batch 2: vol-targeting design (1m vs 3m window, 10% rounding, as multiplier) | Best drawdown predictor so far; turnover high | P1 | todo | |
 | 18 | Batch 2: valuation for core-floor sizing (CAPE / earnings yield vs T-bills) | Long-horizon expected returns; needs a Shiller data source | P2 | todo | |
 | 19 | Batch 2: dollar trend, Fed funds direction, breadth (if data) | Diversify families | P2 | todo | |

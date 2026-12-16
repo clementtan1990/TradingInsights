@@ -1,5 +1,8 @@
 # Decision log
 
+Standing preference (2026-12-16): risk-off money sits in the brokerage's high-interest
+cash account, not in bonds or a T-bill ETF.
+
 One entry per decision, newest first. The **research view** is written by the
 investment-researcher agent. The **decision** is the owner's.
 
