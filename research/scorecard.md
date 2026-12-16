@@ -13,6 +13,13 @@ Status: `anchor` (live, robust) · `live` (in the current rule) · `candidate`
 |---|---|---|---|---|---|
 | Ranked Asset Allocation Model (RAAM), 7Twelve ETF rotation | Giordano (2018), Dow Award | Sharpe 1.94, ~16%/yr (gross, partly synthetic data) | Sharpe 1.01, 9.5%/yr, -13% DD | **Sharpe 0.22, 4.2%/yr** (2017-26) vs QQQ 0.80, 18.2%/yr | rejected; keep the risk-off-destination idea (#16). Note: `notes/2026-12-16-raam-ranked-momentum.md` |
 
+## Single tests (2026-12-16)
+
+| Candidate (default) | Source | AUC NDX / COMP | Warned | Time off | ΔSharpe COMP 72–86 (unseen) | ΔSharpe NDX 87–04 | ΔSharpe NDX 05–26 | Plateau | Boot P | Checks | Status |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Smart Money Index, daily proxy (intraday − overnight) > 12m MA | Elgin / Hays; Lou, Polk & Skouras (2019) | 0.61 / 0.61 | 79% | 58% | −0.21 | −0.04 | +0.12 | 0/3 | 0.50 | 2/6 | rejected: true SMI untestable (free intraday history ≤ 2 yrs); proxy flips sign by data source. Note: `notes/2026-12-16-smart-money-index.md` |
+| Smart Money Index proxy, 6m change > 0 | as above | 0.58 / 0.59 | 86% | 57% | −0.10 | +0.03 | +0.05 | 1/3 | 0.68 | 3/6 | rejected |
+
 ## Batch 1 (2026-12-16): literature classics
 Note: `notes/2026-12-16-indicator-suite-batch1.md`. Code:
 `scripts/2026-12-16-indicator-batch1/`.
