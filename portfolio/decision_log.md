@@ -26,6 +26,10 @@ Template:
   no general crash or volatility skill but has been right in tightening-driven bear
   markets (1987, 2000, 2018, 2022). The current episode is of that type. The evidence
   base is thin (about 4 decisive episodes), so keeping a core floor is reasonable.
+- Credit check (`research/notes/2026-12-16-credit-spreads.md`): the Baa–10y spread
+  (1.58%) is below its 12-month average, so credit is not confirming stress. That is
+  consistent with a tightening-type episode, not a credit or recession one. Credit is
+  not part of the model (it failed out of sample).
 - Signal state: FCI 6.00 (Sep–Nov), trend off, model defensive.
 - Decision: pending (owner).
 - Review trigger: December close back above the 10MMA, or the FCI falling below 6.

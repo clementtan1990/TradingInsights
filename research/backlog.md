@@ -9,7 +9,7 @@ Priorities reflect the 2026-12-16 baseline audit (`notes/2026-12-16-baseline-aud
 | 1 | Fix baseline integrity: release lags/ALFRED vintages, drop the forward-filled incomplete month, T-bill cash return, total-return NDX/QQQ, costs | Current backtest flatters the FCI and the dashboard shows a duplicated month as "latest" | P0 | implemented | baseline-audit |
 | 2 | Quantify what FCI adds over 10MMA-only: drawdown/vol prediction, parameter grid, sub-periods, bootstrap | Done: no general drawdown/vol skill (AUC ~0.5); catches tightening-driven bears only; AND vs trend-only not significant; keep live rule unchanged | P0 | done | fci-robustness |
 | 3 | Graduated exposure (core + tactical sleeve; 100/50/0 from FCI tiers × trend), using the unused "easy" threshold (2) | Fits a long-term holder; fewer whipsaw regrets than binary switching | P1 | todo (after #4, #5) | |
-| 4 | Credit-spread vote: HY OAS level / 6m change (BAMLH0A0HYM2), BAA-10y | Covers FCI blind spot: 1998, 2008, 2020 were credit/shock events where FCI read easy | P0 | todo | |
+| 4 | Credit-spread vote (BAA10Y; HY OAS history not on FRED) | Done: spread ≤ 12m MA covers 8/9 peaks, uncorrelated with FCI, improves 3-vote mean 1987-2026, but fails unseen 1972-86 and is sensitive to measurement → not adopted | P0 | needs-more-data | credit-spreads |
 | 5 | Recession/labour vote: initial claims YoY, Sahm real-time, 10y-3m curve | Covers FCI blind spot: 1990, 2001, 2008 recessions | P0 | todo | |
 | 6 | Volatility targeting on realised NDX volatility | Only family with real skill on forward vol (trailing-vol AUC 0.61-0.70; FCI adds nothing) | P1 | todo | |
 | 7 | Trend variants: 10MMA vs 12m momentum vs blend; faster exit, slower re-entry | MA8 vs MA10 gap (2000-03 whipsaws) shows trend fragility; simple MA ensemble did not help | P2 | todo | |
@@ -17,3 +17,5 @@ Priorities reflect the 2026-12-16 baseline audit (`notes/2026-12-16-baseline-aud
 | 9 | BYD position review: thesis, valuation, risks, hold/trim/exit, sizing, triggers | Position bought on a whim with no thesis | P0 | todo | |
 | 10 | Account-level: QQQ vehicle and tax for a non-US holder (US estate tax, 30% dividend withholding vs Irish-domiciled UCITS Nasdaq-100 ETFs) | Can matter more than any timing signal | P2 | todo | |
 | 11 | Votes framework: registry of {0,1} votes, composite exposure = floor + (1-floor) x mean(votes), per-vote diagnostics, episode-coverage matrix | Makes adding indicators a small, testable change; spec in fci-robustness note | P0 | adopt (awaiting owner approval) | fci-robustness |
+| 12 | Excess bond premium (Gilchrist-Zakrajšek, Fed, monthly from 1973) as the credit vote | Cleaner credit-stress measure; retest of #4 incl. 1973-86; needs federalreserve.gov reachable | P1 | todo | credit-spreads |
+| 13 | Display-only credit panel on the dashboard (BAA10Y vs 12m MA) | Context for decisions; not in the model | P2 | spec ready (optional) | credit-spreads |
