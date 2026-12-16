@@ -22,7 +22,7 @@ All decisions are recorded in `portfolio/decision_log.md`.
 | `tests/` | pytest suite, runs offline |
 | `docs/` | GitHub Pages output (`index.html`, `assets/*.png`, `data/*.csv`). **Generated: do not hand-edit** |
 | `.github/workflows/monthly_dashboard.yml` | Rebuilds `docs/` on the 20th of each month (needs the `FRED_API_KEY` secret) and pushes to `main` |
-| `research/` | Research notes, the idea backlog, the note template |
+| `research/` | `PROTOCOL.md` (how indicators are tested and adopted), `scorecard.md` (every candidate tested), `lib/harness.py` (standard evaluation), notes, backlog, scripts |
 | `portfolio/` | Holdings and the decision log |
 
 ## Agents (`.claude/agents/`)
@@ -33,6 +33,9 @@ All decisions are recorded in `portfolio/decision_log.md`.
 - **dashboard-implementer**: turns an *accepted* research note into code in
   `paulsenFCI.py` (or new modules) and the dashboard. It does not change model logic
   without a note behind it.
+
+Goal: a suite of reliable, systematic monthly indicators ("votes") combined into one
+QQQ exposure. See `research/PROTOCOL.md`.
 
 Workflow: idea → `research/backlog.md` → researcher writes a note with a verdict
 (`adopt` / `reject` / `needs-more-data`) → user approves → implementer builds it,

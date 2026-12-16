@@ -1,0 +1,34 @@
+# Indicator scorecard
+
+A living record of **every** candidate run through `research/lib/harness.py` under
+`research/PROTOCOL.md`, failures included. Newest batch first. Re-run the full
+scorecard yearly.
+
+Status: `anchor` (live, robust) · `live` (in the current rule) · `candidate`
+(display-only and shadow-tracked) · `rejected`
+
+## Batch 1 (2026-12-16): literature classics
+Note: `notes/2026-12-16-indicator-suite-batch1.md`. Code:
+`scripts/2026-12-16-indicator-batch1/`.
+
+ΔSharpe = Sharpe of mean(trend, candidate) minus Sharpe of trend alone, in each period.
+"Warned" = share of 20%+ drawdowns since 1972 where the vote was off at the peak or
+within 3 months after it.
+
+| Candidate (default) | Source | AUC NDX / COMP | Warned | Time off | ΔSharpe COMP 72–86 (unseen) | ΔSharpe NDX 87–04 | ΔSharpe NDX 05–26 | Plateau | Boot P | Checks | Status |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **10MMA trend** (baseline) | Faber (2007) | 0.55 / – | – | 25% | Sharpe 0.33 vs B&H 0.07 | 0.58 vs 0.46 | 0.61 vs **0.70** | MA 6/10/12 ok, **8 fails** | – | – | **anchor** |
+| Volatility targeting, 20% / 1m realised vol | Moreira & Muir (2017) | **0.63 / 0.58** | 29% | 8% | −0.15* | +0.03 | +0.13 | 2/3 | 0.56 | 4/6 | candidate |
+| Yield curve 10y−3m > 0 | Estrella & Mishkin (1998) | 0.54 / **0.59** | 21% | 13% | **+0.02** | +0.04 | +0.04 | 2/3 | 0.68 | 3/6 | candidate |
+| Time-series momentum, 12m | Moskowitz, Ooi & Pedersen (2012) | 0.53 / 0.52 | 43% | 23% | −0.01 | +0.02 | +0.08 | 2/3 | 0.62 | 3/6 | rejected: redundant with trend |
+| Paulsen FCI < 6 | Paulsen | 0.51 / 0.50 | 50% | 23% | −0.15 (48m only) | −0.01 | **+0.22** | 2/3 | 0.86 | 2/6 | live (legacy) |
+| Initial claims ≤ 12m avg (lag 1) | Conference Board LEI | 0.57 / 0.54 | 43% | 37% | −0.22 | +0.11 | +0.02 | 0/3 | 0.46 | 2/6 | rejected |
+| Unemployment ≤ 12m avg (lag 1) | growth-trend timing | 0.53 / 0.52 | 43% | 35% | −0.14 | −0.02 | +0.06 | 0/3 | 0.36 | 0/6 | rejected |
+| Sahm rule real-time < 0.5 (lag 1) | Sahm (2019) | 0.49 / 0.48 | 14% | 21% | −0.29 | −0.01 | +0.11 | 0/3 | 0.19 | 0/6 | rejected: too late |
+| Credit Baa−10y ≤ 12m avg (monthly avg) | Gilchrist & Zakrajšek (2012), proxy | 0.56 / 0.52 | **71%** | 45% | −0.26 | −0.10 | +0.08 | 0/3 | 0.14 | 0/6 | rejected for now (retest with EBP, #12) |
+
+\* Volatility targeting was almost inactive in 1972–86 (99.5% average exposure), so a
+50/50 mix with trend mainly diluted trend there. Used as a multiplier on trend it is
+neutral in that period (Sharpe 0.326 vs 0.325). See the note.
+
+No candidate reached the adopt bar of at least 5 of 6 checks.

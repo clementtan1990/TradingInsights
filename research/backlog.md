@@ -19,3 +19,9 @@ Priorities reflect the 2026-12-16 baseline audit (`notes/2026-12-16-baseline-aud
 | 11 | Votes framework: registry of {0,1} votes, composite exposure = floor + (1-floor) x mean(votes), per-vote diagnostics, episode-coverage matrix | Makes adding indicators a small, testable change; spec in fci-robustness note | P0 | adopt (awaiting owner approval) | fci-robustness |
 | 12 | Excess bond premium (Gilchrist-Zakrajšek, Fed, monthly from 1973) as the credit vote | Cleaner credit-stress measure; retest of #4 incl. 1973-86; needs federalreserve.gov reachable | P1 | todo | credit-spreads |
 | 13 | Display-only credit panel on the dashboard (BAA10Y vs 12m MA) | Context for decisions; not in the model | P2 | spec ready (optional) | credit-spreads |
+| 14 | Indicator suite programme: batch 1 (momentum, vol targeting, unemployment, claims, Sahm, curve, credit, FCI) | Done: none adopted; vol targeting and curve are candidates; suite v1 proposed for shadow tracking | P0 | done | indicator-suite-batch1 |
+| 15 | Votes framework + shadow suites + append-only shadow log (extends #11) | Builds forward out-of-sample evidence; spec in batch-1 note | P0 | adopt (awaiting owner approval) | indicator-suite-batch1 |
+| 16 | Batch 2: risk-off asset (Treasuries vs T-bills, dual momentum) | Where exposure goes when risk-off may matter as much as timing | P1 | todo | |
+| 17 | Batch 2: vol-targeting design (1m vs 3m window, 10% rounding, as multiplier) | Best drawdown predictor so far; turnover high | P1 | todo | |
+| 18 | Batch 2: valuation for core-floor sizing (CAPE / earnings yield vs T-bills) | Long-horizon expected returns; needs a Shiller data source | P2 | todo | |
+| 19 | Batch 2: dollar trend, Fed funds direction, breadth (if data) | Diversify families | P2 | todo | |

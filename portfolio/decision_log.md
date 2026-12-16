@@ -30,6 +30,10 @@ Template:
   (1.58%) is below its 12-month average, so credit is not confirming stress. That is
   consistent with a tightening-type episode, not a credit or recession one. Credit is
   not part of the model (it failed out of sample).
+- Suite check (`research/notes/2026-12-16-indicator-suite-batch1.md`): the curve vote
+  is on, but November's realised volatility was about 48% (volatility scaler 0.42).
+  Shadow suite v1 says about 14% exposure (57% with a 50% core). Every framework
+  tested says reduce. They differ only in how much.
 - Signal state: FCI 6.00 (Sep–Nov), trend off, model defensive.
 - Decision: pending (owner).
 - Review trigger: December close back above the 10MMA, or the FCI falling below 6.
