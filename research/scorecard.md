@@ -7,6 +7,12 @@ scorecard yearly.
 Status: `anchor` (live, robust) · `live` (in the current rule) · `candidate`
 (display-only and shadow-tracked) · `rejected`
 
+## Strategy validations (whole published strategies, not single votes)
+
+| Strategy | Source | In-sample claim | Replicated in-sample (net) | After publication | Verdict |
+|---|---|---|---|---|---|
+| Ranked Asset Allocation Model (RAAM), 7Twelve ETF rotation | Giordano (2018), Dow Award | Sharpe 1.94, ~16%/yr (gross, partly synthetic data) | Sharpe 1.01, 9.5%/yr, -13% DD | **Sharpe 0.22, 4.2%/yr** (2017-26) vs QQQ 0.80, 18.2%/yr | rejected; keep the risk-off-destination idea (#16). Note: `notes/2026-12-16-raam-ranked-momentum.md` |
+
 ## Batch 1 (2026-12-16): literature classics
 Note: `notes/2026-12-16-indicator-suite-batch1.md`. Code:
 `scripts/2026-12-16-indicator-batch1/`.

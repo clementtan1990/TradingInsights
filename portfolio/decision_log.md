@@ -34,6 +34,8 @@ Template:
   is on, but November's realised volatility was about 48% (volatility scaler 0.42).
   Shadow suite v1 says about 14% exposure (57% with a 50% core). Every framework
   tested says reduce. They differ only in how much.
+- Owner context (2026-12-16): the 50 QQQ shares are a partial allocation and the
+  account is not fully invested, so current exposure is already below 100%.
 - Signal state: FCI 6.00 (Sep–Nov), trend off, model defensive.
 - Decision: pending (owner).
 - Review trigger: December close back above the 10MMA, or the FCI falling below 6.

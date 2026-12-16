@@ -14,4 +14,4 @@ positions:
     shares: 200
     cost_basis_per_share: TBD
     role: unplanned position, thesis pending
-cash: TBD
+cash: TBD                    # owner: QQQ 50 sh is a partial allocation; account is not fully invested
