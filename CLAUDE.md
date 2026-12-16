@@ -1,0 +1,68 @@
+# TradingInsights
+
+A personal research repo that turns trading ideas into tested, dashboard-backed
+evidence for decisions in one personal investment account.
+
+## The account (source of truth: `portfolio/holdings.yml`)
+
+- **QQQ, 50 shares**: the core long-term holding. The goal is to **keep long-term
+  exposure and manage it tactically** (scale up or down) using leading or
+  well-evidenced market indicators. This is not a plan to trade in and out.
+- **BYD, 200 shares**: bought on a whim, with no thesis yet. It needs a hold,
+  trim or exit decision backed by a written thesis and explicit exit triggers.
+
+All decisions are recorded in `portfolio/decision_log.md`.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `paulsenFCI.py` | Builds the dashboard: Jim Paulsen's 8-component Financial Conditions count (3-month average) + a Nasdaq-100 10-month moving-average trend filter, a backtest and charts |
+| `docs/` | GitHub Pages output (`index.html`, `assets/*.png`, `data/*.csv`). **Generated: do not hand-edit** |
+| `.github/workflows/monthly_dashboard.yml` | Rebuilds `docs/` on the 20th of each month (needs the `FRED_API_KEY` secret) and pushes to `main` |
+| `research/` | Research notes, the idea backlog, the note template |
+| `portfolio/` | Holdings and the decision log |
+
+## Agents (`.claude/agents/`)
+
+- **investment-researcher**: proposes and tests ideas, reviews positions and writes
+  notes in `research/notes/` plus the "Research view" section of the decision log.
+  It does not edit production code.
+- **dashboard-implementer**: turns an *accepted* research note into code in
+  `paulsenFCI.py` (or new modules) and the dashboard. It does not change model logic
+  without a note behind it.
+
+Workflow: idea → `research/backlog.md` → researcher writes a note with a verdict
+(`adopt` / `reject` / `needs-more-data`) → user approves → implementer builds it,
+links the note in the commit message and moves the backlog item to Done.
+
+## Rules for any model change
+
+1. **No look-ahead.** Macro data is released with a lag (CPI about 2 weeks, M2 about
+   4 weeks, Treasury statement about 8 business days, and it is revised). A signal
+   dated month *t* may only use data actually published by the time the trade is
+   made. Prefer ALFRED vintages or explicit release-lag shifts.
+2. **No forward-filled "latest month".** Do not treat a month as data when it is
+   only a copy of the previous month.
+3. Cash earns T-bills (FRED `TB3MS`), not 0%. Report results net of a cost
+   assumption.
+4. Every new rule is compared with **buy-and-hold** and **10MMA trend alone**. A
+   new indicator must beat the simpler rule out of sample, not only in sample.
+5. Report CAGR, vol, Sharpe (excess of T-bills), max drawdown, time in market,
+   number of switches, and a pre/post split (e.g. before and after 2005) or a
+   walk-forward test.
+6. Keep parameters few and round. Show sensitivity across a neighbourhood of
+   values (a plateau, not a spike).
+
+## Dev
+
+```bash
+pip install -r requirements.txt
+FRED_API_KEY=... python paulsenFCI.py
+```
+
+FRED needs an API key. If it is unavailable in a session, work from the cached
+CSVs in `docs/data/` and say so.
+
+Nothing in this repo is licensed financial advice. It supports the owner's own
+decisions.

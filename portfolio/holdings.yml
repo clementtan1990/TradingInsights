@@ -1,0 +1,17 @@
+# Source of truth for the account. Update after every trade.
+as_of: 2026-12-16
+base_currency: TBD          # e.g. SGD / USD
+positions:
+  - symbol: QQQ
+    name: Invesco QQQ Trust (Nasdaq-100)
+    exchange: NASDAQ
+    shares: 50
+    cost_basis_per_share: TBD
+    role: core-long-term, tactically managed
+  - symbol: BYD
+    name: BYD Company
+    listing: TBD               # 1211.HK (H-share), 002594.SZ (A-share) or BYDDY/BYDDF (US OTC)
+    shares: 200
+    cost_basis_per_share: TBD
+    role: unplanned position, thesis pending
+cash: TBD
