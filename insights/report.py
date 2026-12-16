@@ -193,10 +193,10 @@ def suite_card(suite: dict) -> str:
     <p class="note">Suite v1 is <b>not</b> the live rule. It is recorded every month to build out-of-sample evidence.
     Exposure is the share of QQQ to hold; the rest sits in cash. Rounded to 10% steps.
     See <code>research/notes/2026-12-16-indicator-suite-batch1.md</code>.</p>
-    <div class="two">
-        <div><h3>Votes</h3><table><tr><th>Indicator</th><th>Family</th><th>Reading</th></tr>{vote_rows}</table></div>
-        <div><h3>QQQ exposure</h3><table><tr><th>Rule</th><th>Exposure</th></tr>{exp_rows}</table></div>
-    </div>
+    <h3>Votes</h3>
+    <div class="scroll"><table><tr><th>Indicator</th><th>Family</th><th>Reading</th></tr>{vote_rows}</table></div>
+    <h3>QQQ exposure</h3>
+    <div class="scroll"><table><tr><th>Rule</th><th>Exposure</th></tr>{exp_rows}</table></div>
     <h3>Shadow log</h3>
     {log_html}
     <h3>Backtest of the suites (same sample as the metrics below; in-sample)</h3>
@@ -254,6 +254,7 @@ def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: p
         .signal {{ color: {"#147a00" if risk_on else "#b00020"}; }}
         .restrictive {{ color: #b00020; }}
         .easy {{ color: #147a00; }}
+        .scroll {{ overflow-x: auto; }}
         .two {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }}
         .note {{ color: #555; font-size: 14px; line-height: 1.5; }}
     </style>
