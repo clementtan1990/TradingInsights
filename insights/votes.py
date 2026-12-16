@@ -19,10 +19,10 @@ from .config import CORE_FLOOR_DISPLAY, EXPOSURE_STEP, FCI_UPPER, TREND_MA_MONTH
 
 # ---------------------------------------------------------------- votes
 VOTES = {
-    "trend": dict(family="price", kind="vote", label=f"Nasdaq-100 above its {TREND_MA_MONTHS}-month average"),
-    "fci": dict(family="policy", kind="vote", label=f"Paulsen FCI (3m avg) below {FCI_UPPER}"),
-    "curve": dict(family="rates", kind="vote", label="Yield curve 10y-3m positive (GS10 - TB3MS)"),
-    "volscale": dict(family="volatility", kind="scaler", label=f"Vol scaler: min(1, {VOL_TARGET:.0%} / last month's realised vol)"),
+    "trend": dict(family="Price", kind="vote", label=f"Nasdaq-100 Above Its {TREND_MA_MONTHS}-Month Average"),
+    "fci": dict(family="Policy", kind="vote", label=f"Paulsen FCI (3m Avg) Below {FCI_UPPER}"),
+    "curve": dict(family="Rates", kind="vote", label="Yield Curve 10y-3m Positive (GS10 - TB3MS)"),
+    "volscale": dict(family="Volatility", kind="scaler", label=f"Vol Scaler: Min(1, {VOL_TARGET:.0%} / Last Month's Realised Vol)"),
 }
 
 
@@ -67,11 +67,11 @@ def suite_exposures(V: pd.DataFrame) -> pd.DataFrame:
 
 
 SUITE_LABELS = {
-    "live": "Live rule: FCI AND trend",
-    "suite_v1": "Suite v1 (shadow): mean(FCI, trend, curve) x vol scaler",
-    "suite_v1_core50": "Suite v1 with a 50% core",
-    "trend_only": "Trend only",
-    "buy_hold": "Buy & hold",
+    "live": "Live Rule: FCI AND Trend",
+    "suite_v1": "Suite v1 (Shadow): Mean(FCI, Trend, Curve) x Vol Scaler",
+    "suite_v1_core50": "Suite v1 With A 50% Core",
+    "trend_only": "Trend Only",
+    "buy_hold": "Buy & Hold",
 }
 
 # ---------------------------------------------------------------- shadow log

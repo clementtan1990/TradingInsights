@@ -1,4 +1,5 @@
 """Charts and the static HTML dashboard."""
+import re
 from datetime import datetime, timezone
 from html import escape
 
@@ -13,6 +14,39 @@ import pandas as pd  # noqa: E402
 
 from .backtest import STRATEGIES  # noqa: E402
 from .config import ASSET_DIR, COST_PER_TURNOVER, DATA_DIR, FCI_LOWER, FCI_UPPER, MAPPING, OUTPUT_DIR, RELEASE_LAG_MONTHS  # noqa: E402
+
+# Display names. Short labels and headings use capitalised words; explanatory notes stay as sentences.
+SERIES_LABELS = {
+    "10y_trsy": "10y Treasury Yield",
+    "2y_trsy": "2y Treasury Yield",
+    "fed_deficit": "Federal Deficit",
+    "real_m2": "Real M2",
+    "oil": "Oil (WTI)",
+    "cpi": "CPI",
+    "wage_nominal": "Hourly Wage (Nominal)",
+    "recessions": "NBER Recessions",
+    "nasdaq100": "Nasdaq 100",
+    "tbill_3m": "3m T-Bill",
+    "gs10": "10y Treasury (Monthly Avg)",
+}
+LOG_HEADERS = {
+    "signal_month": "Signal Month", "logged_on": "Logged On", "trend": "Trend", "fci": "FCI", "curve": "Curve",
+    "volscale": "Vol Scaler", "live": "Live Rule", "suite_v1": "Suite v1", "suite_v1_core50": "Suite v1 + 50% Core",
+}
+_UPPER = {"fci": "FCI", "cpi": "CPI", "m2": "M2", "qqq": "QQQ", "nber": "NBER"}
+_KEEP_LOWER = {"vs", "x"}
+
+
+def title_case(text: str) -> str:
+    """Capitalise the first letter of each word, leaving acronyms, codes such as 10y-3m and v1, and 'vs' alone."""
+    def fix(m):
+        w = m.group(0)
+        if w.lower() in _UPPER:
+            return _UPPER[w.lower()]
+        return w if w in _KEEP_LOWER else w[0].upper() + w[1:]
+    text = re.sub(r"\b(?:fci|cpi|m2|qqq|nber)\b", lambda m: _UPPER[m.group(0)], text)
+    return re.sub(r"(?<![\w'/])[a-z][a-z']*(?![\w/])", fix, text)
+
 
 STRATEGY_COLORS = {
     "buy_hold": "#7a7a7a",
@@ -45,12 +79,12 @@ def plot_fci_vs_nasdaq(panel: pd.DataFrame):
     shade_periods(ax2, recession_flag, color="grey", alpha=0.22)
     shade_periods(ax2, restrictive_flag, color="tab:red", alpha=0.08)
 
-    fci_line, = ax1.plot(data.index, data["fci"], linewidth=1.8, label="FCI 3m average (release-lagged)")
-    upper_line = ax1.axhline(FCI_UPPER, linestyle="--", linewidth=1.2, color="red", label=f"Restrictive threshold: {FCI_UPPER}")
-    lower_line = ax1.axhline(FCI_LOWER, linestyle="--", linewidth=1.2, color="green", label=f"Easy threshold: {FCI_LOWER}")
-    recession_patch = mpatches.Patch(color="grey", alpha=0.22, label="NBER recession")
+    fci_line, = ax1.plot(data.index, data["fci"], linewidth=1.8, label="FCI 3m Average (Release-Lagged)")
+    upper_line = ax1.axhline(FCI_UPPER, linestyle="--", linewidth=1.2, color="red", label=f"Restrictive Threshold: {FCI_UPPER}")
+    lower_line = ax1.axhline(FCI_LOWER, linestyle="--", linewidth=1.2, color="green", label=f"Easy Threshold: {FCI_LOWER}")
+    recession_patch = mpatches.Patch(color="grey", alpha=0.22, label="NBER Recession")
     ax1.set_title("Financial Conditions Index vs Nasdaq 100")
-    ax1.set_ylabel("FCI count")
+    ax1.set_ylabel("FCI Count")
     ax1.set_ylim(-0.25, 8.25)
     ax1.grid(True, alpha=0.3)
     ax1.legend(handles=[fci_line, upper_line, lower_line, recession_patch], loc="upper left")
@@ -59,7 +93,7 @@ def plot_fci_vs_nasdaq(panel: pd.DataFrame):
     ma_line, = ax2.plot(data.index, data["ndx_10mma"], linewidth=1.4, label="10MMA")
     restrictive_patch = mpatches.Patch(color="tab:red", alpha=0.08, label=f"FCI ≥ {FCI_UPPER}")
     ax2.set_yscale("log")
-    ax2.set_ylabel("Nasdaq 100, log scale")
+    ax2.set_ylabel("Nasdaq 100, Log Scale")
     ax2.grid(True, alpha=0.3)
     ax2.legend(handles=[ndx_line, ma_line, recession_patch, restrictive_patch], loc="upper left")
     ax2.xaxis.set_major_locator(mdates.YearLocator(base=5))
@@ -89,8 +123,8 @@ def _plot_strategies(panel, suffix, title, ylabel, filename, log=False, legend_l
 
 
 def plot_strategy_equity(panel):
-    _plot_strategies(panel, "equity", "Strategy Equity Curve (cash earns T-bills, net of costs)",
-                     "Growth of $1, log scale", "strategy_equity_curve.png", log=True)
+    _plot_strategies(panel, "equity", "Strategy Equity Curve (Cash Earns T-Bills, Net Of Costs)",
+                     "Growth Of $1, Log Scale", "strategy_equity_curve.png", log=True)
 
 
 def plot_drawdown(panel):
@@ -102,7 +136,7 @@ def forward_returns_by_quartile(panel: pd.DataFrame):
     is descriptive, not a tradable test."""
     data = panel.dropna(subset=["fci", "nasdaq100"]).copy()
     q1, q2, q3 = data["fci"].quantile([0.25, 0.50, 0.75])
-    labels = ["Q1 easiest", "Q2", "Q3", "Q4 tightest"]
+    labels = ["Q1 Easiest", "Q2", "Q3", "Q4 Tightest"]
     data["fci_quartile"] = pd.cut(data["fci"], [-np.inf, q1, q2, q3, np.inf], labels=labels)
 
     horizons = [1, 3, 6, 12]
@@ -125,8 +159,8 @@ def forward_returns_by_quartile(panel: pd.DataFrame):
     ax.axhline(0, linewidth=1)
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
-    ax.set_title("Nasdaq 100 Average Forward Returns by FCI Quartile")
-    ax.set_ylabel("Average forward return")
+    ax.set_title("Nasdaq 100 Average Forward Returns By FCI Quartile")
+    ax.set_ylabel("Average Forward Return")
     ax.grid(True, axis="y", alpha=0.3)
     ax.legend(title="Horizon")
     fig.tight_layout()
@@ -144,7 +178,7 @@ def format_metrics(metrics: pd.DataFrame) -> pd.DataFrame:
     out["Months"] = metrics["months"].map(lambda x: f"{int(x)}")
     out["CAGR"] = metrics["cagr"].map(format_pct)
     out["Vol"] = metrics["vol"].map(format_pct)
-    out["Sharpe (xs T-bill)"] = metrics["sharpe"].map(lambda x: "n/a" if pd.isna(x) else f"{x:.2f}")
+    out["Sharpe (Excess Over T-Bills)"] = metrics["sharpe"].map(lambda x: "n/a" if pd.isna(x) else f"{x:.2f}")
     out["Max Drawdown"] = metrics["max_drawdown"].map(format_pct)
     out["Time in Market"] = metrics["time_in_market"].map(format_pct)
     out["Switches"] = metrics["switches"].map(lambda x: f"{int(x)}")
@@ -167,8 +201,8 @@ def suite_card(suite: dict) -> str:
         if pd.isna(v):
             return "<td>n/a</td>"
         if VOTES[k]["kind"] == "scaler":
-            return f"<td>{v:.2f} <span class='note'>(realised vol {V.at[m, 'realised_vol']:.0%})</span></td>"
-        return f"<td class='{'easy' if v == 1 else 'restrictive'}'>{'on' if v == 1 else 'off'}</td>"
+            return f"<td>{v:.2f} <span class='note'>(Realised Vol {V.at[m, 'realised_vol']:.0%})</span></td>"
+        return f"<td class='{'easy' if v == 1 else 'restrictive'}'>{'On' if v == 1 else 'Off'}</td>"
 
     vote_rows = "".join(f"<tr><td>{escape(meta['label'])}</td><td>{meta['family']}</td>{vote_cell(k)}</tr>" for k, meta in VOTES.items())
     exp_rows = "".join(f"<tr><td>{escape(SUITE_LABELS[k])}</td><td>{E.at[m, k]:.0%}</td></tr>"
@@ -181,25 +215,25 @@ def suite_card(suite: dict) -> str:
         perf_html = "<p class='note'>No completed month since inception yet.</p>"
         if perf is not None and not perf.empty:
             cum = {k: (1 + perf[k]).prod() - 1 for k in ["live", "suite_v1", "suite_v1_core50", "trend_only", "buy_hold"]}
-            perf_html = ("<table><tr><th>Since inception (" + str(len(perf)) + " month(s))</th><th>Return</th></tr>"
+            perf_html = ("<table><tr><th>Since Inception (" + str(len(perf)) + " month(s))</th><th>Return</th></tr>"
                          + "".join(f"<tr><td>{escape(SUITE_LABELS[k])}</td><td>{v:.1%}</td></tr>" for k, v in cum.items()) + "</table>")
         tail = log.tail(12)[["signal_month", "logged_on", "trend", "fci", "curve", "volscale", "live", "suite_v1", "suite_v1_core50"]]
         log_html = (f"<p class='note'>Forward record started {escape(str(log['signal_month'].iloc[0]))}. Rows are appended monthly and never "
-                    f"rewritten (<code>data/shadow_log.csv</code>).</p>" + perf_html + tail.to_html(index=False, border=0))
+                    f"rewritten (<code>data/shadow_log.csv</code>).</p>" + perf_html + tail.rename(columns=LOG_HEADERS).to_html(index=False, border=0))
 
     return f"""
 <div class="card">
-    <h2>Suite monitor (shadow tracking): signal {m:%b %Y}, for {nxt}</h2>
+    <h2>Suite Monitor (Shadow Tracking): Signal {m:%b %Y}, For {nxt}</h2>
     <p class="note">Suite v1 is <b>not</b> the live rule. It is recorded every month to build out-of-sample evidence.
     Exposure is the share of QQQ to hold; the rest sits in cash. Rounded to 10% steps.
     See <code>research/notes/2026-12-16-indicator-suite-batch1.md</code>.</p>
     <h3>Votes</h3>
     <div class="scroll"><table><tr><th>Indicator</th><th>Family</th><th>Reading</th></tr>{vote_rows}</table></div>
-    <h3>QQQ exposure</h3>
+    <h3>QQQ Exposure</h3>
     <div class="scroll"><table><tr><th>Rule</th><th>Exposure</th></tr>{exp_rows}</table></div>
-    <h3>Shadow log</h3>
+    <h3>Shadow Log</h3>
     {log_html}
-    <h3>Backtest of the suites (same sample as the metrics below; in-sample)</h3>
+    <h3>Backtest Of The Suites (Same Sample As The Metrics Below; In-Sample)</h3>
     {bt}
 </div>"""
 
@@ -220,14 +254,15 @@ def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: p
 
     comp = flags.loc[latest.name].map(lambda v: "restrictive" if v == 1 else ("easy" if v == 0 else "n/a"))
     comp_rows = "".join(
-        f"<tr><td>{escape(k.replace('_', ' '))}</td><td class='{v}'>{v}</td></tr>" for k, v in comp.items()
+        f"<tr><td>{escape(title_case(k.replace('_', ' ')))}</td><td class='{v}'>{v.title() if v != 'n/a' else v}</td></tr>"
+        for k, v in comp.items()
     )
 
     freshness = last_obs.copy()
     freshness["code"] = [MAPPING.get(n, "") for n in freshness.index]
     freshness["release_lag_m"] = [RELEASE_LAG_MONTHS.get(n, "-") for n in freshness.index]
     fresh_rows = "".join(
-        f"<tr><td>{escape(n)}</td><td>{escape(r.code)}</td>"
+        f"<tr><td>{escape(SERIES_LABELS.get(n, n))}</td><td>{escape(r.code)}</td>"
         f"<td>{r.last_observation:%Y-%m-%d}</td><td>{r.last_complete_month:%b %Y}</td><td>{r.release_lag_m}</td></tr>"
         for n, r in freshness.iterrows()
     )
@@ -262,16 +297,16 @@ def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: p
 <body>
 
 <h1>Financial Conditions Index Dashboard</h1>
-<p>Last updated: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}</p>
+<p>Last Updated: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}</p>
 
 <div class="card">
     <h2>Current Regime</h2>
     <div class="grid">
-        <div class="metric"><div class="metric-label">Signal month (latest complete)</div><div class="metric-value">{latest_month}</div></div>
-        <div class="metric"><div class="metric-label">FCI 3m avg</div><div class="metric-value">{latest["fci"]:.2f}</div></div>
+        <div class="metric"><div class="metric-label">Signal Month (Latest Complete)</div><div class="metric-value">{latest_month}</div></div>
+        <div class="metric"><div class="metric-label">FCI 3m Avg</div><div class="metric-value">{latest["fci"]:.2f}</div></div>
         <div class="metric"><div class="metric-label">Previous FCI</div><div class="metric-value">{prev_fci:.2f}</div></div>
         <div class="metric"><div class="metric-label">Nasdaq vs 10MMA</div><div class="metric-value">{"Above" if trend_ok else "Below"}</div></div>
-        <div class="metric"><div class="metric-label">Model signal for {next_month}</div><div class="metric-value signal">{model_signal}</div></div>
+        <div class="metric"><div class="metric-label">Model Signal For {next_month}</div><div class="metric-value signal">{model_signal}</div></div>
     </div>
 </div>
 
@@ -279,12 +314,12 @@ def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: p
 
 <div class="two">
 <div class="card">
-    <h2>FCI components ({latest_month})</h2>
+    <h2>FCI Components ({latest_month})</h2>
     <table><tr><th>Component</th><th>Reading</th></tr>{comp_rows}</table>
 </div>
 <div class="card">
-    <h2>Data freshness</h2>
-    <table><tr><th>Series</th><th>FRED</th><th>Last obs</th><th>Last complete month</th><th>Release lag (m)</th></tr>{fresh_rows}</table>
+    <h2>Data Freshness</h2>
+    <table><tr><th>Series</th><th>FRED</th><th>Last Obs</th><th>Last Complete Month</th><th>Release Lag (m)</th></tr>{fresh_rows}</table>
     <p class="note">Incomplete months are dropped. Macro inputs are shifted by their release lag so each
     month's signal only uses data published by that month's end.</p>
 </div>
@@ -306,7 +341,7 @@ def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: p
 </div>
 
 <div class="card">
-    <h2>Nasdaq Forward Returns by FCI Quartile</h2>
+    <h2>Nasdaq Forward Returns By FCI Quartile</h2>
     <img src="assets/ndx_forward_returns_by_fci_quartile.png">
     <p class="note">Descriptive only: quartile cut-offs use the full sample and the forward windows overlap.</p>
 </div>

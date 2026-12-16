@@ -6,9 +6,9 @@ from .config import COST_PER_TURNOVER, FCI_UPPER, TREND_MA_MONTHS
 
 STRATEGIES = {
     "buy_hold": "Buy & Hold Nasdaq 100",
-    "trend": "10MMA only",
-    "fci": f"FCI < {FCI_UPPER} only",
-    "fci_trend": "FCI + 10MMA (current model)",
+    "trend": "10MMA Only",
+    "fci": f"FCI < {FCI_UPPER} Only",
+    "fci_trend": "FCI + 10MMA (Current Model)",
 }
 
 
