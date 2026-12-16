@@ -31,7 +31,14 @@ MAPPING = {
     "recessions": "USREC",
     "nasdaq100": "NASDAQ100",
     "tbill_3m": "TB3MS",  # % annualised, monthly average
+    # Suite v1 (shadow): yield-curve vote uses GS10 - TB3MS (both monthly averages)
+    "gs10": "GS10",
 }
+
+# Suite v1 (shadow-tracked; see research/notes/2026-12-16-indicator-suite-batch1.md)
+VOL_TARGET = 0.20          # volatility scaler = min(1, VOL_TARGET / realised vol of the month)
+EXPOSURE_STEP = 0.10       # suite exposures are rounded to 10% steps
+CORE_FLOOR_DISPLAY = 0.50  # also shown: suite v1 with a 50% core that is always held
 
 # Months by which each input is shifted before it is used in a signal, so the
 # signal for month t only contains data published by the end of month t.

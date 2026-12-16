@@ -3,9 +3,11 @@
 Uses the FRED API when FRED_API_KEY is set, otherwise FRED's keyless CSV
 download. Model logic lives in the `insights` package.
 """
+import pandas as pd
+
 from insights.backtest import build_strategy_panel, metrics_table
-from insights.config import ASSET_DIR, DATA_DIR, MAPPING, OUTPUT_DIR, START_DATE
-from insights.data import load_raw_data
+from insights.config import ASSET_DIR, COST_PER_TURNOVER, DATA_DIR, MAPPING, OUTPUT_DIR, START_DATE
+from insights.data import build_monthly_panel, load_raw_series, realised_vol_monthly
 from insights.report import (
     build_dashboard_html,
     forward_returns_by_quartile,
@@ -15,16 +17,29 @@ from insights.report import (
     plot_strategy_equity,
 )
 from insights.signals import build_paulsen_fci
+from insights.votes import append_shadow_log, compute_votes, shadow_performance, suite_backtest, suite_exposures
 
 
 def main():
     for d in (OUTPUT_DIR, ASSET_DIR, DATA_DIR):
         d.mkdir(parents=True, exist_ok=True)
 
-    raw, last_obs = load_raw_data(MAPPING, START_DATE)
+    today = pd.Timestamp.today().normalize()
+    series = load_raw_series(MAPPING, START_DATE)
+    raw, last_obs = build_monthly_panel(series, today)
     transformed, flags, count, indicator = build_paulsen_fci(raw)
     panel = build_strategy_panel(transformed, indicator)
     metrics = metrics_table(panel)
+
+    # Suite v1 shadow tracking (does not affect the live signal)
+    ndx_rvol = realised_vol_monthly(series["nasdaq100"], today)
+    votes = compute_votes(transformed, indicator, ndx_rvol)
+    exposures = suite_exposures(votes)
+    shadow_log = append_shadow_log(DATA_DIR / "shadow_log.csv", votes, exposures, indicator, panel["nasdaq100"], today)
+    shadow_perf = shadow_performance(shadow_log, panel["ndx_ret"], panel["cash_ret"])
+    suite_metrics = suite_backtest(exposures, panel["ndx_ret"], panel["cash_ret"], panel["in_sample"], COST_PER_TURNOVER)
+    votes.join(exposures).to_csv(DATA_DIR / "votes_and_exposures.csv")
+    suite_metrics.to_csv(DATA_DIR / "suite_backtest_metrics.csv")
 
     raw.to_csv(DATA_DIR / "raw_fred_data.csv")
     last_obs.to_csv(DATA_DIR / "data_freshness.csv")
@@ -39,13 +54,17 @@ def main():
     plot_strategy_equity(panel)
     plot_drawdown(panel)
     forward_returns_by_quartile(panel)
-    build_dashboard_html(panel, metrics, last_obs, flags)
+    build_dashboard_html(panel, metrics, last_obs, flags,
+                         suite=dict(votes=votes, exposures=exposures, log=shadow_log, perf=shadow_perf, metrics=suite_metrics))
 
     latest = latest_signal_row(panel)
     print("\nDashboard generated successfully.")
     print(f"Signal month: {latest.name:%Y-%m}")
     print(f"FCI: {latest['fci']:.2f}  FCI OK: {bool(latest['fci_ok'])}  Trend OK: {bool(latest['trend_ok'])}")
     print(metrics.round(3).to_string())
+    last = exposures.dropna().iloc[-1]
+    print(f"Suite exposures ({exposures.dropna().index[-1]:%Y-%m}): " + ", ".join(f"{k} {v:.0%}" for k, v in last.items()))
+    print(f"Shadow log: {len(shadow_log)} month(s) logged")
 
 
 if __name__ == "__main__":

@@ -152,12 +152,64 @@ def format_metrics(metrics: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def suite_card(suite: dict) -> str:
+    from .votes import SUITE_LABELS, VOTES
+
+    V, E, log, perf, sm = suite["votes"], suite["exposures"], suite["log"], suite["perf"], suite["metrics"]
+    ready = E["suite_v1"].dropna()
+    if ready.empty:
+        return ""
+    m = ready.index[-1]
+    nxt = (m + pd.offsets.MonthBegin(1)).strftime("%b %Y")
+
+    def vote_cell(k):
+        v = V.at[m, k]
+        if pd.isna(v):
+            return "<td>n/a</td>"
+        if VOTES[k]["kind"] == "scaler":
+            return f"<td>{v:.2f} <span class='note'>(realised vol {V.at[m, 'realised_vol']:.0%})</span></td>"
+        return f"<td class='{'easy' if v == 1 else 'restrictive'}'>{'on' if v == 1 else 'off'}</td>"
+
+    vote_rows = "".join(f"<tr><td>{escape(meta['label'])}</td><td>{meta['family']}</td>{vote_cell(k)}</tr>" for k, meta in VOTES.items())
+    exp_rows = "".join(f"<tr><td>{escape(SUITE_LABELS[k])}</td><td>{E.at[m, k]:.0%}</td></tr>"
+                       for k in ["live", "suite_v1", "suite_v1_core50", "trend_only"])
+    bt = format_metrics(sm).to_html(border=0)
+
+    if log is None or log.empty:
+        log_html = "<p class='note'>The shadow log starts with the next build.</p>"
+    else:
+        perf_html = "<p class='note'>No completed month since inception yet.</p>"
+        if perf is not None and not perf.empty:
+            cum = {k: (1 + perf[k]).prod() - 1 for k in ["live", "suite_v1", "suite_v1_core50", "trend_only", "buy_hold"]}
+            perf_html = ("<table><tr><th>Since inception (" + str(len(perf)) + " month(s))</th><th>Return</th></tr>"
+                         + "".join(f"<tr><td>{escape(SUITE_LABELS[k])}</td><td>{v:.1%}</td></tr>" for k, v in cum.items()) + "</table>")
+        tail = log.tail(12)[["signal_month", "logged_on", "trend", "fci", "curve", "volscale", "live", "suite_v1", "suite_v1_core50"]]
+        log_html = (f"<p class='note'>Forward record started {escape(str(log['signal_month'].iloc[0]))}. Rows are appended monthly and never "
+                    f"rewritten (<code>data/shadow_log.csv</code>).</p>" + perf_html + tail.to_html(index=False, border=0))
+
+    return f"""
+<div class="card">
+    <h2>Suite monitor (shadow tracking): signal {m:%b %Y}, for {nxt}</h2>
+    <p class="note">Suite v1 is <b>not</b> the live rule. It is recorded every month to build out-of-sample evidence.
+    Exposure is the share of QQQ to hold; the rest sits in cash. Rounded to 10% steps.
+    See <code>research/notes/2026-12-16-indicator-suite-batch1.md</code>.</p>
+    <div class="two">
+        <div><h3>Votes</h3><table><tr><th>Indicator</th><th>Family</th><th>Reading</th></tr>{vote_rows}</table></div>
+        <div><h3>QQQ exposure</h3><table><tr><th>Rule</th><th>Exposure</th></tr>{exp_rows}</table></div>
+    </div>
+    <h3>Shadow log</h3>
+    {log_html}
+    <h3>Backtest of the suites (same sample as the metrics below; in-sample)</h3>
+    {bt}
+</div>"""
+
+
 def latest_signal_row(panel: pd.DataFrame) -> pd.Series:
     """Latest month where both FCI and trend readings exist."""
     return panel.dropna(subset=["fci_ok", "trend_ok"]).iloc[-1]
 
 
-def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: pd.DataFrame, flags: pd.DataFrame):
+def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: pd.DataFrame, flags: pd.DataFrame, suite: dict | None = None):
     latest = latest_signal_row(panel)
     prev_fci = panel["fci"].dropna().loc[: latest.name].iloc[-2]
     latest_month = latest.name.strftime("%b %Y")
@@ -189,7 +241,7 @@ def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: p
     <style>
         body {{ font-family: Arial, sans-serif; margin: 32px; background: #f7f7f7; color: #222; }}
         h1, h2 {{ margin-bottom: 8px; }}
-        .card {{ background: white; padding: 18px; margin-bottom: 20px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }}
+        .card {{ background: white; padding: 18px; margin-bottom: 20px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.12); overflow-x: auto; }}
         .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }}
         .metric {{ background: #fafafa; padding: 12px; border-radius: 8px; border: 1px solid #ddd; }}
         .metric-label {{ font-size: 12px; color: #666; }}
@@ -221,6 +273,8 @@ def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: p
         <div class="metric"><div class="metric-label">Model signal for {next_month}</div><div class="metric-value signal">{model_signal}</div></div>
     </div>
 </div>
+
+{suite_card(suite) if suite else ""}
 
 <div class="two">
 <div class="card">

@@ -8,6 +8,7 @@ import io
 import os
 import urllib.request
 
+import numpy as np
 import pandas as pd
 
 FREDGRAPH_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={code}&cosd={start}"
@@ -71,10 +72,24 @@ def build_monthly_panel(series: dict, today: pd.Timestamp):
     return panel, last_obs
 
 
-def load_raw_data(mapping: dict, start: str, today: pd.Timestamp | None = None):
-    today = pd.Timestamp.today().normalize() if today is None else today
+def realised_vol_monthly(daily: pd.Series, today: pd.Timestamp) -> pd.Series:
+    """Annualised volatility of daily log returns within each complete month."""
+    s = daily.dropna().sort_index()
+    lr = np.log(s).diff().dropna()
+    rv = lr.groupby(lr.index.to_period("M")).std() * np.sqrt(252)
+    rv = rv[rv.index < today.to_period("M")]
+    rv.index = rv.index.to_timestamp()
+    return rv
+
+
+def load_raw_series(mapping: dict, start: str) -> dict:
     series = {}
     for name, code in mapping.items():
         print(f"Downloading {name}: {code}")
         series[name] = fetch_series(code, start)
-    return build_monthly_panel(series, today)
+    return series
+
+
+def load_raw_data(mapping: dict, start: str, today: pd.Timestamp | None = None):
+    today = pd.Timestamp.today().normalize() if today is None else today
+    return build_monthly_panel(load_raw_series(mapping, start), today)
