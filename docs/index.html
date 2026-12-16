@@ -1,103 +1,171 @@
-
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Insights Dashboard</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 32px;
-            background: #f7f7f7;
-            color: #222;
-        }
-        h1, h2 {
-            margin-bottom: 8px;
-        }
-        .card {
-            background: white;
-            padding: 18px;
-            margin-bottom: 20px;
-            border-radius: 10px;
-            box-shadow: 0 1px 4px rgba(0,0,0,0.12);
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 12px;
-        }
-        .metric {
-            background: #fafafa;
-            padding: 12px;
-            border-radius: 8px;
-            border: 1px solid #ddd;
-        }
-        .metric-label {
-            font-size: 12px;
-            color: #666;
-        }
-        .metric-value {
-            font-size: 22px;
-            font-weight: bold;
-            margin-top: 4px;
-        }
-        img {
-            width: 100%;
-            max-width: 1200px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            background: white;
-        }
-        table {
-            border-collapse: collapse;
-            width: 100%;
-            background: white;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
-            text-align: right;
-        }
-        th:first-child, td:first-child {
-            text-align: left;
-        }
-        th {
-            background: #eee;
-        }
-        .signal {
-            color: #147a00;
-        }
+        body { font-family: Arial, sans-serif; margin: 32px; background: #f7f7f7; color: #222; }
+        h1, h2 { margin-bottom: 8px; }
+        .card { background: white; padding: 18px; margin-bottom: 20px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.12); overflow-x: auto; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+        .metric { background: #fafafa; padding: 12px; border-radius: 8px; border: 1px solid #ddd; }
+        .metric-label { font-size: 12px; color: #666; }
+        .metric-value { font-size: 22px; font-weight: bold; margin-top: 4px; }
+        img { width: 100%; max-width: 1200px; border: 1px solid #ddd; border-radius: 6px; background: white; }
+        table { border-collapse: collapse; width: 100%; background: white; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: right; white-space: nowrap; }
+        th:first-child, td:first-child { text-align: left; }
+        th { background: #eee; }
+        .signal { color: #b00020; }
+        .restrictive { color: #b00020; }
+        .easy { color: #147a00; }
+        .scroll { overflow-x: auto; }
+        .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+        .note { color: #555; font-size: 14px; line-height: 1.5; }
     </style>
 </head>
 <body>
 
 <h1>Financial Conditions Index Dashboard</h1>
-<p>Last updated: 2026-11-20 07:52 UTC</p>
+<p>Last Updated: 2026-12-16 12:42 UTC</p>
 
 <div class="card">
     <h2>Current Regime</h2>
     <div class="grid">
-        <div class="metric">
-            <div class="metric-label">Latest data month</div>
-            <div class="metric-value">2026-11-01</div>
-        </div>
-        <div class="metric">
-            <div class="metric-label">FCI 3m avg</div>
-            <div class="metric-value">5.00</div>
-        </div>
-        <div class="metric">
-            <div class="metric-label">Previous FCI</div>
-            <div class="metric-value">5.33</div>
-        </div>
-        <div class="metric">
-            <div class="metric-label">Nasdaq vs 10MMA</div>
-            <div class="metric-value">Above</div>
-        </div>
-        <div class="metric">
-            <div class="metric-label">Model signal</div>
-            <div class="metric-value signal">Nasdaq / Risk-on</div>
-        </div>
+        <div class="metric"><div class="metric-label">Signal Month (Latest Complete)</div><div class="metric-value">Nov 2026</div></div>
+        <div class="metric"><div class="metric-label">FCI 3m Avg</div><div class="metric-value">6.00</div></div>
+        <div class="metric"><div class="metric-label">Previous FCI</div><div class="metric-value">6.00</div></div>
+        <div class="metric"><div class="metric-label">Nasdaq vs 10MMA</div><div class="metric-value">Below</div></div>
+        <div class="metric"><div class="metric-label">Model Signal For Dec 2026</div><div class="metric-value signal">Cash / Defensive</div></div>
     </div>
+</div>
+
+
+<div class="card">
+    <h2>Suite Monitor (Shadow Tracking): Signal Nov 2026, For Dec 2026</h2>
+    <p class="note">Suite v1 is <b>not</b> the live rule. It is recorded every month to build out-of-sample evidence.
+    Exposure is the share of QQQ to hold; the rest sits in cash. Rounded to 10% steps.
+    See <code>research/notes/2026-12-16-indicator-suite-batch1.md</code>.</p>
+    <h3>Votes</h3>
+    <div class="scroll"><table><tr><th>Indicator</th><th>Family</th><th>Reading</th></tr><tr><td>Nasdaq-100 Above Its 10-Month Average</td><td>Price</td><td class='restrictive'>Off</td></tr><tr><td>Paulsen FCI (3m Avg) Below 6</td><td>Policy</td><td class='restrictive'>Off</td></tr><tr><td>Yield Curve 10y-3m Positive (GS10 - TB3MS)</td><td>Rates</td><td class='easy'>On</td></tr><tr><td>Vol Scaler: Min(1, 20% / Last Month&#x27;s Realised Vol)</td><td>Volatility</td><td>0.42 <span class='note'>(Realised Vol 47%)</span></td></tr></table></div>
+    <h3>QQQ Exposure</h3>
+    <div class="scroll"><table><tr><th>Rule</th><th>Exposure</th></tr><tr><td>Live Rule: FCI AND Trend</td><td>0%</td></tr><tr><td>Suite v1 (Shadow): Mean(FCI, Trend, Curve) x Vol Scaler</td><td>10%</td></tr><tr><td>Suite v1 With A 50% Core</td><td>60%</td></tr><tr><td>Trend Only</td><td>0%</td></tr></table></div>
+    <h3>Shadow Log</h3>
+    <p class='note'>Forward record started 2026-11. Rows are appended monthly and never rewritten (<code>data/shadow_log.csv</code>).</p><p class='note'>No completed month since inception yet.</p><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Signal Month</th>
+      <th>Logged On</th>
+      <th>Trend</th>
+      <th>FCI</th>
+      <th>Curve</th>
+      <th>Vol Scaler</th>
+      <th>Live Rule</th>
+      <th>Suite v1</th>
+      <th>Suite v1 + 50% Core</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2026-11</td>
+      <td>2026-12-16</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.4233</td>
+      <td>0.0</td>
+      <td>0.1</td>
+      <td>0.6</td>
+    </tr>
+  </tbody>
+</table>
+    <h3>Backtest Of The Suites (Same Sample As The Metrics Below; In-Sample)</h3>
+    <table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Months</th>
+      <th>CAGR</th>
+      <th>Vol</th>
+      <th>Sharpe (Excess Over T-Bills)</th>
+      <th>Max Drawdown</th>
+      <th>Time in Market</th>
+      <th>Switches</th>
+      <th>Total Return</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Live Rule: FCI AND Trend</th>
+      <td>481</td>
+      <td>11.3%</td>
+      <td>13.8%</td>
+      <td>0.63</td>
+      <td>-25.4%</td>
+      <td>57.6%</td>
+      <td>70</td>
+      <td>7272.2%</td>
+    </tr>
+    <tr>
+      <th>Suite v1 (Shadow): Mean(FCI, Trend, Curve) x Vol Scaler</th>
+      <td>481</td>
+      <td>12.5%</td>
+      <td>14.5%</td>
+      <td>0.68</td>
+      <td>-33.4%</td>
+      <td>71.2%</td>
+      <td>239</td>
+      <td>11060.4%</td>
+    </tr>
+    <tr>
+      <th>Suite v1 With A 50% Core</th>
+      <td>481</td>
+      <td>13.4%</td>
+      <td>18.1%</td>
+      <td>0.62</td>
+      <td>-59.1%</td>
+      <td>84.1%</td>
+      <td>178</td>
+      <td>15341.6%</td>
+    </tr>
+    <tr>
+      <th>Trend Only</th>
+      <td>481</td>
+      <td>12.1%</td>
+      <td>17.1%</td>
+      <td>0.57</td>
+      <td>-29.4%</td>
+      <td>74.2%</td>
+      <td>67</td>
+      <td>9486.0%</td>
+    </tr>
+    <tr>
+      <th>Buy &amp; Hold</th>
+      <td>481</td>
+      <td>13.9%</td>
+      <td>23.5%</td>
+      <td>0.55</td>
+      <td>-81.1%</td>
+      <td>100.0%</td>
+      <td>0</td>
+      <td>18633.0%</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="two">
+<div class="card">
+    <h2>FCI Components (Nov 2026)</h2>
+    <table><tr><th>Component</th><th>Reading</th></tr><tr><td>10y Yield Higher</td><td class='restrictive'>Restrictive</td></tr><tr><td>2y Yield Higher</td><td class='restrictive'>Restrictive</td></tr><tr><td>Curve Flatter</td><td class='restrictive'>Restrictive</td></tr><tr><td>Fiscal Juice Smaller</td><td class='easy'>Easy</td></tr><tr><td>Real M2 Growth Lower</td><td class='easy'>Easy</td></tr><tr><td>Oil Higher</td><td class='restrictive'>Restrictive</td></tr><tr><td>CPI Inflation Higher</td><td class='restrictive'>Restrictive</td></tr><tr><td>Real Wage Lower</td><td class='restrictive'>Restrictive</td></tr></table>
+</div>
+<div class="card">
+    <h2>Data Freshness</h2>
+    <table><tr><th>Series</th><th>FRED</th><th>Last Obs</th><th>Last Complete Month</th><th>Release Lag (m)</th></tr><tr><td>10y Treasury Yield</td><td>DGS10</td><td>2026-12-14</td><td>Nov 2026</td><td>0</td></tr><tr><td>2y Treasury Yield</td><td>DGS2</td><td>2026-12-14</td><td>Nov 2026</td><td>0</td></tr><tr><td>Federal Deficit</td><td>MTSDS133FMS</td><td>2026-11-01</td><td>Nov 2026</td><td>1</td></tr><tr><td>Real M2</td><td>M2REAL</td><td>2026-10-01</td><td>Oct 2026</td><td>1</td></tr><tr><td>Oil (WTI)</td><td>WTISPLC</td><td>2026-11-01</td><td>Nov 2026</td><td>1</td></tr><tr><td>CPI</td><td>CPIAUCSL</td><td>2026-11-01</td><td>Nov 2026</td><td>1</td></tr><tr><td>Hourly Wage (Nominal)</td><td>AHETPI</td><td>2026-11-01</td><td>Nov 2026</td><td>1</td></tr><tr><td>NBER Recessions</td><td>USREC</td><td>2026-11-01</td><td>Nov 2026</td><td>-</td></tr><tr><td>Nasdaq 100</td><td>NASDAQ100</td><td>2026-12-15</td><td>Nov 2026</td><td>0</td></tr><tr><td>3m T-Bill</td><td>TB3MS</td><td>2026-11-01</td><td>Nov 2026</td><td>-</td></tr><tr><td>10y Treasury (Monthly Avg)</td><td>GS10</td><td>2026-11-01</td><td>Nov 2026</td><td>-</td></tr></table>
+    <p class="note">Incomplete months are dropped. Macro inputs are shifted by their release lag so each
+    month's signal only uses data published by that month's end.</p>
+</div>
 </div>
 
 <div class="card">
@@ -116,8 +184,9 @@
 </div>
 
 <div class="card">
-    <h2>Nasdaq Forward Returns by FCI Quartile</h2>
+    <h2>Nasdaq Forward Returns By FCI Quartile</h2>
     <img src="assets/ndx_forward_returns_by_fci_quartile.png">
+    <p class="note">Descriptive only: quartile cut-offs use the full sample and the forward windows overlap.</p>
 </div>
 
 <div class="card">
@@ -127,34 +196,67 @@
     <tr style="text-align: right;">
       <th></th>
       <th>Months</th>
-      <th>Total Return</th>
       <th>CAGR</th>
       <th>Vol</th>
-      <th>Sharpe</th>
+      <th>Sharpe (Excess Over T-Bills)</th>
       <th>Max Drawdown</th>
+      <th>Time in Market</th>
+      <th>Switches</th>
+      <th>Total Return</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th>FCI + 10MMA Nasdaq/Cash</th>
-      <td>490</td>
-      <td>6057.0%</td>
-      <td>10.6%</td>
-      <td>14.2%</td>
-      <td>0.78</td>
-      <td>-26.9%</td>
+      <th>Buy &amp; Hold Nasdaq 100</th>
+      <td>481</td>
+      <td>13.9%</td>
+      <td>23.5%</td>
+      <td>0.55</td>
+      <td>-81.1%</td>
+      <td>100.0%</td>
+      <td>0</td>
+      <td>18633.0%</td>
     </tr>
     <tr>
-      <th>Buy &amp; Hold Nasdaq 100</th>
-      <td>490</td>
-      <td>21253.2%</td>
-      <td>14.0%</td>
-      <td>23.4%</td>
-      <td>0.68</td>
-      <td>-81.1%</td>
+      <th>10MMA Only</th>
+      <td>481</td>
+      <td>12.1%</td>
+      <td>17.1%</td>
+      <td>0.57</td>
+      <td>-29.4%</td>
+      <td>74.2%</td>
+      <td>67</td>
+      <td>9486.0%</td>
+    </tr>
+    <tr>
+      <th>FCI &lt; 6 Only</th>
+      <td>481</td>
+      <td>13.9%</td>
+      <td>19.8%</td>
+      <td>0.61</td>
+      <td>-67.9%</td>
+      <td>76.5%</td>
+      <td>21</td>
+      <td>18456.0%</td>
+    </tr>
+    <tr>
+      <th>FCI + 10MMA (Current Model)</th>
+      <td>481</td>
+      <td>11.3%</td>
+      <td>13.8%</td>
+      <td>0.63</td>
+      <td>-25.4%</td>
+      <td>57.6%</td>
+      <td>70</td>
+      <td>7272.2%</td>
     </tr>
   </tbody>
 </table>
+    <p class="note">Signal at month-end, position held the following month. Out-of-market months earn
+    3-month T-bills (TB3MS). Costs 0.10% per switch. Nasdaq 100 is a price index
+    (dividends excluded), which understates buy-and-hold by roughly the dividend yield.
+    Revisions to macro data are not modelled (latest vintages are used).
+    See <code>research/notes/2026-12-16-baseline-audit.md</code> in the repo.</p>
 </div>
 
 </body>
