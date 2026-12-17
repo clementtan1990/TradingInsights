@@ -1,0 +1,6 @@
+vote,time off 1972+,off now,dSh mean SPX 1972-86,dSh mean SPX 1987-04,dSh mean SPX 2005-26,dSh mean NDX 1987-26,dSh mean ACWI 1988-26,plateau (grid improves),boot P(mean>trend) SPX 72-26
+Real price vs trend,0.47,1,-0.14,0.22,0.01,0.18,0.0,3/3,0.48
+Real EPS vs trend,0.36,1,-0.14,0.05,-0.04,0.02,-0.03,0/3,0.17
+Household equity share,0.1,1,-0.14,0.08,0.05,0.12,0.02,0/3,0.53
+CAPE percentile,0.52,1,-0.14,0.01,-0.03,0.01,-0.06,0/3,0.14
+Trio (2 of 3 on),0.27,1,-0.14,0.04,0.08,0.08,0.01,1/3,0.39

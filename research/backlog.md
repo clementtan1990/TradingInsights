@@ -23,9 +23,11 @@ Priorities reflect the 2026-12-16 baseline audit (`notes/2026-12-16-baseline-aud
 | 15 | Votes framework + shadow suites + append-only shadow log (extends #11) | Implemented 2026-12-16: insights/votes.py, Suite monitor card, docs/data/shadow_log.csv (starts at first workflow run after merge) | P0 | implemented | indicator-suite-batch1 |
 | 16 | Risk-off destination | Owner decision 2026-12-16: risk-off money sits in the brokerage's high-interest cash account (modelled as T-bills, TB3MS). Bonds/gold rotation not pursued | – | closed (owner preference) | raam-ranked-momentum |
 | 17 | Batch 2: vol-targeting design (1m vs 3m window, 10% rounding, as multiplier) | Best drawdown predictor so far; turnover high | P1 | todo | |
-| 18 | Batch 2: valuation for core-floor sizing (CAPE / earnings yield vs T-bills) | Long-horizon expected returns; needs a Shiller data source | P2 | todo | |
+| 18 | Batch 2: valuation for core-floor sizing (CAPE / earnings yield vs T-bills) | Done 2026-12-17: Paulsen trio + CAPE tested real-time; no standalone timing value; trio as 4th suite vote is a candidate (suite v2 shadow) | P1 | done (candidate) | valuation-and-dual-momentum |
 | 19 | Batch 2: dollar trend, Fed funds direction, breadth (if data) | Diversify families | P2 | todo | |
 | 20 | Validate RAAM ranked ETF rotation (Giordano 2018) | Done: claims not reproducible; post-publication Sharpe 0.22 vs QQQ 0.80 → rejected | P1 | rejected | raam-ranked-momentum |
 | 21 | Platform cost analysis: Syfe vs FSMOne | Done: QQQ overlay/suite <0.25%/yr on both, Syfe cheapest; UCITS route mainly for US estate-tax exposure >USD 60k | P1 | done | platform-costs-syfe-fsmone |
 | 22 | Smart Money Index (Elgin/Hays): feasibility + test | Done: true SMI needs paid intraday history (free ≤ 2 yrs); daily proxy 2/6 checks, source-fragile, no gain in suite v1 (boot P 0.48) | P1 | rejected | smart-money-index |
 | 23 | VWRA tactical model and second dashboard | Done: 10m trend on MSCI ACWI adopted as VWRA rule; QQQ suite does not beat trend on global equities (shadow only); page docs/vwra.html | P1 | implemented | vwra-tactical-model |
+| 24 | Dual momentum (US vs ex-US vs cash) for the global core | Done: wins only 1988-2004; loses to trend elsewhere and in the ETF test → rejected | P1 | rejected | valuation-and-dual-momentum |
+| 25 | Suite v2 shadow: mean(FCI, trend, curve, trio) x vol; long-horizon valuation panel on both pages | Awaiting owner approval | P1 | spec ready | valuation-and-dual-momentum |

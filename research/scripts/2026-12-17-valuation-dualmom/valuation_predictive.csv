@@ -1,0 +1,5 @@
+feature,rank corr fwd 12m,rank corr fwd 36m,rank corr fwd 60m,AUC 20% fall 12m
+Real price vs trend,-0.04,-0.05,-0.17,0.61
+Real EPS vs trend,0.01,-0.09,-0.28,0.55
+Household gap,-0.09,-0.15,-0.28,0.66
+CAPE pct,0.0,-0.02,-0.18,0.56

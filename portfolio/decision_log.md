@@ -16,6 +16,19 @@ Template:
 - Invalidation / review trigger: <what would change the decision, and when to review>
 ```
 
+## 2026-12-17: QQQ / VWRA research view: valuation and dual momentum
+- Research view (`research/notes/2026-12-17-valuation-and-dual-momentum.md`): all of
+  Paulsen's "Troubling Trio" gauges are stretched on real-time fits. Household equity
+  share is 48.9% (a record since 1952), the real S&P price is +81% above trend, real EPS
+  +68%, and CAPE is at the 96th percentile. Historically this says weak 3–5 year returns,
+  not an imminent fall: 12-month timing value was close to nil, and valuations stayed
+  stretched through 1995–2000 and 2017–2026.
+- As a 4th vote in the QQQ suite the trio helped modestly in both sub-periods (proposed
+  as a shadow-tracked "suite v2"). Dual momentum did not beat trend for VWRA.
+- Implication for sizing: a reason to keep the long-term core below 100% and to expect
+  lower returns, not a sell signal by itself.
+- Decision: pending (owner).
+
 ## 2026-12-17: VWRA set-rule (second model; not held yet)
 - Research view (`research/notes/2026-12-17-vwra-tactical-model.md`): for a global core,
   hold VWRA while MSCI ACWI closes the month above its 10-month average, else the

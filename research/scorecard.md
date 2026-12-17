@@ -13,6 +13,20 @@ Status: `anchor` (live, robust) · `live` (in the current rule) · `candidate`
 |---|---|---|---|---|---|
 | Ranked Asset Allocation Model (RAAM), 7Twelve ETF rotation | Giordano (2018), Dow Award | Sharpe 1.94, ~16%/yr (gross, partly synthetic data) | Sharpe 1.01, 9.5%/yr, -13% DD | **Sharpe 0.22, 4.2%/yr** (2017-26) vs QQQ 0.80, 18.2%/yr | rejected; keep the risk-off-destination idea (#16). Note: `notes/2026-12-16-raam-ranked-momentum.md` |
 | VWRA tactical model (global equities): 10m trend on MSCI ACWI vs the QQQ suite, unchanged parameters | this repo | – | Trend: Sharpe 0.36, −25% DD vs B&H 0.27, −56% (ACWI 1988–2026); helps in unseen World 1972–87 | forward record from 2026-11 | **adopted** (trend); suite v1 global shadow only. Note: `notes/2026-12-17-vwra-tactical-model.md` |
+| Dual momentum (Antonacci GEM): US vs World 1973–2026; SPY vs EFA 2002–26 | Antonacci (2014) | – | 1973–2026 Sharpe 0.44 vs trend-on-World 0.34 (boot 0.85), but the gain is all 1988–2004; loses to trend 1973–87, 2005–26 and in the ETF test (0.61 vs 0.70) | – | rejected as VWRA rule. Note: `notes/2026-12-17-valuation-and-dual-momentum.md` |
+
+## Valuation (2026-12-17): Paulsen's "Troubling Trio" and CAPE, real-time fits
+Note: `notes/2026-12-17-valuation-and-dual-momentum.md`. ΔSharpe = mean(trend, vote) minus trend, S&P 500 periods.
+
+| Candidate (default) | Source | AUC (20% fall, 12m) / rank corr 60m | Time off | ΔSharpe SPX 72–86 | SPX 87–04 | SPX 05–26 | NDX 87–26 | ACWI 88–26 | Plateau | Boot P | As 4th vote in suite v1 (NDX) | Status |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Real price vs real-time log trend < +30% | Paulsen | 0.61 / −0.17 | 47% | −0.14 | +0.22 | +0.01 | +0.18 | 0.00 | 3/3 | 0.48 | +0.08 / 0.00 (88–04 / 05–26), boot 0.96 | rejected standalone |
+| Real EPS vs trend < +30% (lag 6m) | Paulsen | 0.55 / −0.28 | 36% | −0.14 | +0.05 | −0.04 | +0.02 | −0.03 | 0/3 | 0.17 | – | rejected |
+| Household equity share < real-time avg + 15 pts | Paulsen; "AIEQ" literature | **0.66 / −0.28** | 10% | −0.14 | +0.08 | +0.05 | +0.12 | +0.02 | 0/3 | 0.53 | +0.05 / +0.03, boot 0.98 | rejected standalone |
+| CAPE < 80th real-time percentile | Shiller | 0.56 / −0.18 | 52% | −0.14 | +0.01 | −0.03 | +0.01 | −0.06 | 0/3 | 0.14 | – | rejected |
+| **Trio: 2 of the 3 Paulsen votes on** | Paulsen | – | 27% | −0.14 | +0.04 | +0.08 | +0.08 | +0.01 | 1/3 | 0.39 | **+0.04 / +0.03, max DD −31% vs −33%, boot 0.85, grid 2/3** | **candidate: shadow-track as suite v2** |
+
+All five read "off" in November 2026. In 1972–86 none was ever stretched, so the 50/50 mix only diluted trend.
 
 ## Single tests (2026-12-16)
 
