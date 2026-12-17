@@ -93,3 +93,23 @@ def load_raw_series(mapping: dict, start: str) -> dict:
 def load_raw_data(mapping: dict, start: str, today: pd.Timestamp | None = None):
     today = pd.Timestamp.today().normalize() if today is None else today
     return build_monthly_panel(load_raw_series(mapping, start), today)
+
+
+YAHOO_URL = ("https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1=-2208988800&period2=9999999999"
+             "&interval=1d&events=div%7Csplit&includeAdjustedClose=true")
+
+
+def fetch_yahoo_daily(ticker: str, adjusted: bool = False, timeout: int = 60) -> pd.Series:
+    """Daily closes from Yahoo Finance's chart API (adjusted for dividends if asked)."""
+    import json
+    from urllib.parse import quote
+
+    req = urllib.request.Request(YAHOO_URL.format(t=quote(ticker)), headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        res = json.load(r)["chart"]["result"][0]
+    idx = pd.to_datetime(pd.Series(res["timestamp"]), unit="s", utc=True).dt.tz_convert(
+        res["meta"].get("exchangeTimezoneName", "UTC")).dt.tz_localize(None).dt.normalize()
+    col = res["indicators"]["adjclose"][0]["adjclose"] if adjusted else res["indicators"]["quote"][0]["close"]
+    s = pd.Series(col, index=pd.DatetimeIndex(idx), dtype=float).dropna()
+    return s[~s.index.duplicated(keep="last")].sort_index()
+

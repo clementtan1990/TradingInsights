@@ -18,9 +18,9 @@ All decisions are recorded in `portfolio/decision_log.md`.
 | Path | What it is |
 |---|---|
 | `paulsenFCI.py` | Entry point that builds the dashboard |
-| `insights/` | `config.py` (series, release lags, thresholds, costs), `data.py` (FRED download, month-end panel), `signals.py` (Paulsen 8-component FCI), `votes.py` (indicator votes, suites, append-only shadow log), `backtest.py` (overlay strategies, metrics), `charts.py` (dashboard charts), `report.py` (HTML) |
+| `insights/` | `config.py` (series, release lags, thresholds, costs), `data.py` (FRED download, month-end panel), `signals.py` (Paulsen 8-component FCI), `votes.py` (indicator votes, suites, append-only shadow log), `backtest.py` (overlay strategies, metrics), `charts.py` (dashboard charts), `report.py` (HTML), `vwra.py` (second model: VWRA global trend, page `docs/vwra.html`) |
 | `tests/` | pytest suite, runs offline |
-| `docs/` | GitHub Pages output (`index.html`, `assets/*.png`, `data/*.csv`). **Generated: do not hand-edit** |
+| `docs/` | GitHub Pages output (`index.html` for QQQ, `vwra.html` for VWRA, `assets/*.png`, `data/*.csv`). **Generated: do not hand-edit** |
 | `.github/workflows/monthly_dashboard.yml` | Rebuilds `docs/` on the 20th of each month (needs the `FRED_API_KEY` secret) and pushes to `main` |
 | `research/` | `PROTOCOL.md` (how indicators are tested and adopted), `scorecard.md` (every candidate tested), `lib/harness.py` (standard evaluation), notes, backlog, scripts |
 | `portfolio/` | Holdings and the decision log |
@@ -71,9 +71,13 @@ The keyless download needs `fred.stlouisfed.org` to be reachable (it is allowed 
 the "TradingInsights" cloud environment). Run local builds in a scratch copy. The
 workflow is the only writer of `docs/` on `main`.
 
-`docs/data/shadow_log.csv` is the forward (out-of-sample) record of suite v1. It is
-append-only: never edit, regenerate or delete it. The build appends one row per new
-signal month.
+`docs/data/shadow_log.csv` (QQQ suite v1) and `docs/data/shadow_log_vwra.csv` (VWRA
+model) are the forward (out-of-sample) records. They are append-only: never edit,
+regenerate or delete them. The build appends one row per new signal month.
+
+The VWRA model reads the MSCI ACWI index and VWRA prices from Yahoo Finance
+(`query1.finance.yahoo.com`); if that download fails, `docs/vwra.html` shows a notice and
+the QQQ build still publishes.
 
 Nothing in this repo is licensed financial advice. It supports the owner's own
 decisions.

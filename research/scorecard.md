@@ -12,6 +12,7 @@ Status: `anchor` (live, robust) · `live` (in the current rule) · `candidate`
 | Strategy | Source | In-sample claim | Replicated in-sample (net) | After publication | Verdict |
 |---|---|---|---|---|---|
 | Ranked Asset Allocation Model (RAAM), 7Twelve ETF rotation | Giordano (2018), Dow Award | Sharpe 1.94, ~16%/yr (gross, partly synthetic data) | Sharpe 1.01, 9.5%/yr, -13% DD | **Sharpe 0.22, 4.2%/yr** (2017-26) vs QQQ 0.80, 18.2%/yr | rejected; keep the risk-off-destination idea (#16). Note: `notes/2026-12-16-raam-ranked-momentum.md` |
+| VWRA tactical model (global equities): 10m trend on MSCI ACWI vs the QQQ suite, unchanged parameters | this repo | – | Trend: Sharpe 0.36, −25% DD vs B&H 0.27, −56% (ACWI 1988–2026); helps in unseen World 1972–87 | forward record from 2026-11 | **adopted** (trend); suite v1 global shadow only. Note: `notes/2026-12-17-vwra-tactical-model.md` |
 
 ## Single tests (2026-12-16)
 

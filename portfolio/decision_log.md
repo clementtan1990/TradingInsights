@@ -16,6 +16,17 @@ Template:
 - Invalidation / review trigger: <what would change the decision, and when to review>
 ```
 
+## 2026-12-17: VWRA set-rule (second model; not held yet)
+- Research view (`research/notes/2026-12-17-vwra-tactical-model.md`): for a global core,
+  hold VWRA while MSCI ACWI closes the month above its 10-month average, else the
+  high-interest cash account. Since 1988 this cut the worst drawdown from −56% to −25%
+  (Sharpe 0.36 vs 0.27); the QQQ suite added nothing on global equities.
+- Signal state (November data, for December): ACWI 1,080 vs 10-month average 1,096
+  (−1.5%), so the VWRA rule says cash; with a 50% core, 50%. Shadow suite v1 global 30%.
+  Note the margin is small: a December close about 1.5% higher would flip it back on.
+- Dashboard: `docs/vwra.html`.
+- Decision: pending (owner). The account does not hold VWRA yet.
+
 ## 2026-12-16: QQQ signal check after the baseline fixes
 - Research view: on November 2026 data the model says **Cash / defensive** for
   December. The NDX is below its 10MMA (27,065 vs 28,035) and the FCI is at 6.00,

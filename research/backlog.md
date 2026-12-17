@@ -28,3 +28,4 @@ Priorities reflect the 2026-12-16 baseline audit (`notes/2026-12-16-baseline-aud
 | 20 | Validate RAAM ranked ETF rotation (Giordano 2018) | Done: claims not reproducible; post-publication Sharpe 0.22 vs QQQ 0.80 → rejected | P1 | rejected | raam-ranked-momentum |
 | 21 | Platform cost analysis: Syfe vs FSMOne | Done: QQQ overlay/suite <0.25%/yr on both, Syfe cheapest; UCITS route mainly for US estate-tax exposure >USD 60k | P1 | done | platform-costs-syfe-fsmone |
 | 22 | Smart Money Index (Elgin/Hays): feasibility + test | Done: true SMI needs paid intraday history (free ≤ 2 yrs); daily proxy 2/6 checks, source-fragile, no gain in suite v1 (boot P 0.48) | P1 | rejected | smart-money-index |
+| 23 | VWRA tactical model and second dashboard | Done: 10m trend on MSCI ACWI adopted as VWRA rule; QQQ suite does not beat trend on global equities (shadow only); page docs/vwra.html | P1 | implemented | vwra-tactical-model |

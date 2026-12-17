@@ -56,3 +56,12 @@ RELEASE_LAG_MONTHS = {
     "wage_nominal": 1,
     "nasdaq100": 0,
 }
+
+# ---------------------------------------------------------------- VWRA model (second dashboard, docs/vwra.html)
+# Signal index: MSCI ACWI price index in USD (daily from 1988). VWRA tracks the FTSE All-World,
+# which moves almost identically (monthly return correlation 0.99 since 2019).
+# Research: research/notes/2026-12-17-vwra-tactical-model.md
+VWRA_INDEX = "^892400-USD-STRD"
+VWRA_TICKER = "VWRA.L"  # the ETF itself (LSE, USD, accumulating): used for the forward record
+VWRA_CORE = 0.50  # the "Live Rule + 50% Core" variant always holds this share
+VWRA_BACKTEST_START = "1988-01-01"

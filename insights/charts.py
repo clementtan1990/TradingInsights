@@ -24,6 +24,7 @@ COLORS = {
     "live": "#257de0",
     "suite_v1": "#00b894",
     "suite_v1_core50": "#6a4ce2",
+    "live_core50": "#6a4ce2",
 }
 NAMES = {
     "buy_hold": "Buy & Hold",
@@ -31,7 +32,13 @@ NAMES = {
     "live": "Live Rule",
     "suite_v1": "Suite v1",
     "suite_v1_core50": "Suite v1 + 50% Core",
+    "live_core50": "Live Rule + 50% Core",
 }
+DASHED = ("suite_v1_core50", "live_core50")
+
+
+def _nm(k, names=None):
+    return (names or {}).get(k, NAMES.get(k, k))
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 ON, OFF = "#257de0", "#f47230"
 OUT_SHADE = "#f47230"  # months the live rule held cash
@@ -76,7 +83,7 @@ def _years(ax, base=5):
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
 
 
-def _end_labels(ax, series: dict, fmt=lambda v: "", min_gap=None):
+def _end_labels(ax, series: dict, fmt=lambda v: "", min_gap=None, names=None):
     """Label each line at its right end, nudged apart so labels don't collide."""
     pts = [(k, s.dropna()) for k, s in series.items() if s.dropna().size]
     if not pts:
@@ -91,7 +98,7 @@ def _end_labels(ax, series: dict, fmt=lambda v: "", min_gap=None):
     for y, k, s in items:
         y_adj = max(y, placed[-1] + gap) if placed else y
         placed.append(y_adj)
-        ax.annotate(f"{NAMES.get(k, k)} {fmt(s.iloc[-1])}".strip(), xy=(s.index[-1], s.iloc[-1]),
+        ax.annotate(f"{_nm(k, names)} {fmt(s.iloc[-1])}".strip(), xy=(s.index[-1], s.iloc[-1]),
                     xytext=(s.index[-1] + pd.DateOffset(months=4), inv(y_adj)), color=INK, fontsize=9.5,
                     va="center", annotation_clip=False,
                     arrowprops=dict(arrowstyle="-", color=COLORS.get(k, INK2), lw=0.8))
@@ -118,20 +125,29 @@ def equity_and_drawdown(R: pd.DataFrame):
 
 
 # ---------------------------------------------------------------- 1. recent view
-def plot_recent(panel: pd.DataFrame, months: int = 36):
-    d = panel.dropna(subset=["nasdaq100"]).iloc[-months:]
-    fig, (a1, a2) = plt.subplots(2, 1, figsize=(10, 6.2), sharex=True, gridspec_kw={"height_ratios": [1.4, 1]})
-    out = _shade(a1, d["fci_trend_signal"] == 0, OUT_SHADE, 0.10, "Live Rule Says Cash")
-    a1.plot(d.index, d["nasdaq100"], color=INK, lw=2, label="Nasdaq 100")
-    a1.plot(d.index, d["ndx_10mma"], color=COLORS["trend"], lw=2, ls="--", label="10-Month Average")
+def plot_recent(panel: pd.DataFrame, months: int = 36, px_col="nasdaq100", ma_col="ndx_10mma",
+                cash_col="fci_trend_signal", label="Nasdaq 100", fci_panel=True, fname="recent.png"):
+    d = panel.dropna(subset=[px_col]).iloc[-months:]
+    if fci_panel:
+        fig, (a1, a2) = plt.subplots(2, 1, figsize=(10, 6.2), sharex=True, gridspec_kw={"height_ratios": [1.4, 1]})
+    else:
+        fig, a1 = plt.subplots(figsize=(10, 4.4))
+    out = _shade(a1, d[cash_col] == 0, OUT_SHADE, 0.10, "Live Rule Says Cash")
+    a1.plot(d.index, d[px_col], color=INK, lw=2, label=label)
+    a1.plot(d.index, d[ma_col], color=COLORS["trend"], lw=2, ls="--", label="10-Month Average")
     last = d.index[-1]
-    a1.scatter([last], [d["nasdaq100"].iloc[-1]], s=40, color=INK, zorder=5)
-    a1.annotate(f"{d['nasdaq100'].iloc[-1]:,.0f}", (last, d["nasdaq100"].iloc[-1]), xytext=(6, 0),
+    a1.scatter([last], [d[px_col].iloc[-1]], s=40, color=INK, zorder=5)
+    a1.annotate(f"{d[px_col].iloc[-1]:,.0f}", (last, d[px_col].iloc[-1]), xytext=(6, 0),
                 textcoords="offset points", va="center", fontsize=10, color=INK)
     a1.yaxis.set_major_formatter(plain)
-    a1.set_title(f"Last {months // 12} Years: Nasdaq 100 And The FCI (Month-End)")
+    a1.set_title(f"Last {months // 12} Years: {label}" + (" And The FCI" if fci_panel else "") + " (Month-End)")
     h, _ = a1.get_legend_handles_labels()
     a1.legend(handles=h + [out], loc="upper left", fontsize=9.5)
+    if not fci_panel:
+        a1.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 7]))
+        a1.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
+        _save(fig, fname)
+        return
 
     _shade(a2, d["fci_trend_signal"] == 0, OUT_SHADE, 0.10)
     f = d["fci"].dropna()
@@ -146,7 +162,7 @@ def plot_recent(panel: pd.DataFrame, months: int = 36):
     a2.set_ylabel("FCI (0-8)")
     a2.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 7]))
     a2.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
-    _save(fig, "recent.png")
+    _save(fig, fname)
 
 
 # ---------------------------------------------------------------- 2. full-history FCI vs Nasdaq
@@ -181,13 +197,14 @@ def plot_fci_vs_nasdaq(panel: pd.DataFrame):
 
 
 # ---------------------------------------------------------------- 3. equity + relative
-def plot_equity(R: pd.DataFrame):
+def plot_equity(R: pd.DataFrame, fname="strategy_equity_curve.png", names=None):
     eq, _ = equity_and_drawdown(R)
     rel = eq.div(eq["buy_hold"], axis=0)
+    keys = list(R.columns)
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(10, 7.4), sharex=True, gridspec_kw={"height_ratios": [1.5, 1]})
-    for k in COLORS:
+    for k in keys:
         a1.plot(eq.index, eq[k], color=COLORS[k], lw=2.2 if k in ("live", "suite_v1") else 1.5,
-                ls="--" if k == "suite_v1_core50" else "-", label=NAMES[k])
+                ls="--" if k in DASHED else "-", label=_nm(k, names))
     a1.set_yscale("log")
     a1.yaxis.set_major_formatter(dollars)
     a1.yaxis.set_minor_formatter(mticker.NullFormatter())
@@ -196,12 +213,12 @@ def plot_equity(R: pd.DataFrame):
     a1.legend(loc="upper left", fontsize=9.5)
     lo, hi = a1.get_ylim()
     a1.set_ylim(lo, hi * 2.5)
-    _end_labels(a1, {k: eq[k] for k in COLORS}, fmt=lambda v: f"${v:,.0f}")
+    _end_labels(a1, {k: eq[k] for k in keys}, fmt=lambda v: f"${v:,.0f}", names=names)
 
-    for k in COLORS:
+    for k in keys:
         if k != "buy_hold":
             a2.plot(rel.index, rel[k], color=COLORS[k], lw=1.8 if k in ("live", "suite_v1") else 1.3,
-                    ls="--" if k == "suite_v1_core50" else "-")
+                    ls="--" if k in DASHED else "-")
     a2.axhline(1, color=COLORS["buy_hold"], lw=1.2)
     a2.set_yscale("log")
     a2.yaxis.set_major_locator(mticker.FixedLocator([0.25, 0.5, 1, 2, 4]))
@@ -209,22 +226,21 @@ def plot_equity(R: pd.DataFrame):
     a2.yaxis.set_minor_formatter(mticker.NullFormatter())
     a2.set_ylabel("Value vs Buy & Hold")
     a2.set_title("Relative To Buy & Hold (Rising = Ahead)", fontsize=11.5)
-    _end_labels(a2, {k: rel[k] for k in COLORS if k != "buy_hold"}, fmt=lambda v: f"{v:.2f}x")
+    _end_labels(a2, {k: rel[k] for k in keys if k != "buy_hold"}, fmt=lambda v: f"{v:.2f}x", names=names)
     for ax in (a1, a2):
         ax.axvline(SPLIT, color=INK2, lw=1, ls=":")
     a1.annotate("2005 Split Used In Research", (SPLIT, a1.get_ylim()[1]), xytext=(4, -14),
                 textcoords="offset points", fontsize=9, color=INK2)
     _years(a2)
     fig.tight_layout(rect=(0, 0, 0.80, 1))
-    fig.savefig(ASSET_DIR / "strategy_equity_curve.png", dpi=160)
+    fig.savefig(ASSET_DIR / fname, dpi=160)
     plt.close(fig)
 
 
 # ---------------------------------------------------------------- 4. drawdown small multiples
-def plot_drawdown(R: pd.DataFrame):
+def plot_drawdown(R: pd.DataFrame, keys=("buy_hold", "trend", "live", "suite_v1"), fname="drawdown.png", names=None):
     _, dd = equity_and_drawdown(R)
-    keys = ["buy_hold", "trend", "live", "suite_v1"]
-    fig, axes = plt.subplots(4, 1, figsize=(10, 8), sharex=True, sharey=True)
+    fig, axes = plt.subplots(len(keys), 1, figsize=(10, 2 * len(keys)), sharex=True, sharey=True)
     for ax, k in zip(axes, keys):
         s = dd[k]
         ax.fill_between(s.index, s, 0, color=COLORS[k], alpha=0.25, lw=0)
@@ -233,40 +249,42 @@ def plot_drawdown(R: pd.DataFrame):
         ax.scatter([w], [s[w]], s=24, color=COLORS[k], zorder=5)
         ax.annotate(f"Worst {s[w]:.0%} ({w:%b %Y})", (w, s[w]), xytext=(8, 2), textcoords="offset points",
                     fontsize=9.5, color=INK, va="bottom")
-        ax.set_title(NAMES[k], fontsize=11, loc="left")
+        ax.set_title(_nm(k, names), fontsize=11, loc="left")
         ax.yaxis.set_major_formatter(pct)
         ax.set_ylim(-0.9, 0.05)
         ax.yaxis.set_major_locator(mticker.MultipleLocator(0.25))
     fig.suptitle("Drawdown From Previous Peak (In-Sample Backtest)", x=0.01, ha="left", fontsize=13, fontweight="bold")
     _years(axes[-1])
-    _save(fig, "drawdown.png")
+    _save(fig, fname)
 
 
 # ---------------------------------------------------------------- 5. exposure history
-def plot_exposure_history(exposures: pd.DataFrame, years: int = 10):
-    E = exposures.dropna(subset=["suite_v1"])
+def plot_exposure_history(exposures: pd.DataFrame, years: int = 10, keys=("live", "suite_v1", "suite_v1_core50"),
+                          asset="QQQ", fname="exposure_history.png", names=None):
+    E = exposures.dropna(subset=list(keys))
     E = E[E.index >= E.index[-1] - pd.DateOffset(years=years)]
     # exposure decided at month-end t is held in t+1: plot as a step over the holding month
     fig, ax = plt.subplots(figsize=(10, 4.2))
     # extend the last row to the end of its holding month so the current exposure is visible
     E = pd.concat([E, E.iloc[[-1]].set_axis([E.index[-1] + pd.offsets.MonthBegin(1)])])
-    for k in ("live", "suite_v1", "suite_v1_core50"):
+    for k in keys:
         ax.step(E.index + pd.offsets.MonthBegin(1), E[k], where="post", color=COLORS[k],
-                lw=2.2 if k != "suite_v1_core50" else 1.6, ls="--" if k == "suite_v1_core50" else "-", label=NAMES[k])
+                lw=2.2 if k not in DASHED else 1.6, ls="--" if k in DASHED else "-", label=_nm(k, names))
     ax.yaxis.set_major_formatter(pct)
     ax.set_ylim(-0.04, 1.08)
-    ax.set_ylabel("Share Of QQQ Target Held")
-    ax.set_title(f"QQQ Exposure By Rule, Last {years} Years (Held The Month After Each Signal)", pad=30)
+    ax.set_ylabel(f"Share Of {asset} Target Held")
+    ax.set_title(f"{asset} Exposure By Rule, Last {years} Years (Held The Month After Each Signal)", pad=30)
     ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), fontsize=9.5, ncol=3)
     _years(ax, base=1)
-    _save(fig, "exposure_history.png")
+    _save(fig, fname)
 
 
 # ---------------------------------------------------------------- 6. vote heatmap
-def plot_vote_heatmap(votes: pd.DataFrame, exposures: pd.DataFrame, months: int = 24):
+def plot_vote_heatmap(votes: pd.DataFrame, exposures: pd.DataFrame, months: int = 24, rows=None, extra=None,
+                      fname="vote_heatmap.png"):
     V = votes.dropna(subset=["trend", "fci", "curve", "volscale"]).iloc[-months:]
     E = exposures.reindex(V.index)
-    rows = [("trend", "Trend (Nasdaq vs 10m Avg)"), ("fci", "FCI Below 6"), ("curve", "Yield Curve Positive")]
+    rows = rows or [("trend", "Trend (Nasdaq vs 10m Avg)"), ("fci", "FCI Below 6"), ("curve", "Yield Curve Positive")]
     n = len(V)
     fig, ax = plt.subplots(figsize=(10, 3.6))
     ax.grid(False)
@@ -275,8 +293,9 @@ def plot_vote_heatmap(votes: pd.DataFrame, exposures: pd.DataFrame, months: int 
             ax.add_patch(mpatches.Rectangle((j + 0.04, i + 0.06), 0.92, 0.88, color=ON if v == 1 else OFF,
                                             alpha=0.85 if v == 1 else 0.75, lw=0))
             ax.text(j + 0.5, i + 0.5, "On" if v == 1 else "Off", ha="center", va="center", fontsize=7.5, color="white")
-    extra = [("volscale", "Vol Scaler", lambda v: f"{v:.2f}"), ("suite_v1", "Suite v1 Exposure", lambda v: f"{v:.0%}"),
-             ("live", "Live Rule Exposure", lambda v: f"{v:.0%}")]
+    extra = extra or [("volscale", "Vol Scaler", lambda v: f"{v:.2f}"),
+                      ("suite_v1", "Suite v1 Exposure", lambda v: f"{v:.0%}"),
+                      ("live", "Live Rule Exposure", lambda v: f"{v:.0%}")]
     for r, (k, _, fmt) in enumerate(extra, start=len(rows)):
         src = V if k == "volscale" else E
         for j, v in enumerate(src[k]):
@@ -291,7 +310,7 @@ def plot_vote_heatmap(votes: pd.DataFrame, exposures: pd.DataFrame, months: int 
     for s in ax.spines.values():
         s.set_visible(False)
     ax.set_title(f"Votes Over The Last {months} Months (Signal Month)")
-    _save(fig, "vote_heatmap.png")
+    _save(fig, fname)
 
 
 # ---------------------------------------------------------------- 7. vote track record
@@ -343,14 +362,18 @@ def drawdown_episodes(px: pd.Series, depth: float = -0.20, window: int = 12, mer
 
 
 def vote_track_record(panel: pd.DataFrame, votes: pd.DataFrame, exposures: pd.DataFrame):
-    px = panel["nasdaq100"]
-    fdd = forward_max_drawdown(px)
-    fall = (fdd <= -0.20).where(fdd.notna())
     tests = {
         "Trend": votes["trend"], "FCI": votes["fci"], "Yield Curve": votes["curve"],
         "Low Vol (Scaler = 1)": (votes["volscale"] >= 1).astype(float).where(votes["volscale"].notna()),
         "Suite v1 >= 50%": (exposures["suite_v1"] >= 0.5).astype(float).where(exposures["suite_v1"].notna()),
     }
+    return track_record(panel["nasdaq100"], tests, start="1986-11")
+
+
+def track_record(px: pd.Series, tests: dict, start: str):
+    """Fall odds by vote state and episode coverage for any month-end price series."""
+    fdd = forward_max_drawdown(px)
+    fall = (fdd <= -0.20).where(fdd.notna())
     rows = []
     for name, v in tests.items():
         ok = v.notna() & fall.notna()
@@ -359,7 +382,7 @@ def vote_track_record(panel: pd.DataFrame, votes: pd.DataFrame, exposures: pd.Da
     stats = pd.DataFrame(rows).set_index("vote")
     base = fall.dropna().mean()
 
-    eps = drawdown_episodes(px.loc["1986-11":])
+    eps = drawdown_episodes(px.loc[start:])
     cov = {}
     for _, e in eps.iterrows():
         win = slice(e.peak, min(e.trough, e.peak + pd.DateOffset(months=3)))
@@ -372,7 +395,8 @@ def vote_track_record(panel: pd.DataFrame, votes: pd.DataFrame, exposures: pd.Da
     return stats, base, coverage
 
 
-def plot_vote_track_record(stats: pd.DataFrame, base: float, coverage: pd.DataFrame):
+def plot_vote_track_record(stats: pd.DataFrame, base: float, coverage: pd.DataFrame, label="Nasdaq 100",
+                           since="1986", fname="vote_track_record.png"):
     fig = plt.figure(figsize=(10, 7.6))
     gs = fig.add_gridspec(2, 1, height_ratios=[1, 1.15], hspace=0.45)
     a1 = fig.add_subplot(gs[0])
@@ -392,7 +416,7 @@ def plot_vote_track_record(stats: pd.DataFrame, base: float, coverage: pd.DataFr
     a1.set_xlim(0, max(stats[["p_on", "p_off"]].max().max() * 1.25, base * 1.3))
     a1.grid(axis="y", visible=False)
     a1.legend(loc="lower right", fontsize=9.5)
-    a1.set_title("Chance Of A 20%+ Nasdaq 100 Fall Within 12 Months, By Vote (Since 1986)")
+    a1.set_title(f"Chance Of A 20%+ {label} Fall Within 12 Months, By Vote (Since {since})")
 
     a2 = fig.add_subplot(gs[1])
     a2.grid(False)
@@ -414,33 +438,34 @@ def plot_vote_track_record(stats: pd.DataFrame, base: float, coverage: pd.DataFr
         s.set_visible(False)
     a2.set_title("Did The Vote Turn Off At The Peak Or Within 3 Months? (20%+ Falls, Month-End Closes)",
                  fontsize=11.5, pad=28)
-    fig.savefig(ASSET_DIR / "vote_track_record.png", dpi=160, bbox_inches="tight")
+    fig.savefig(ASSET_DIR / fname, dpi=160, bbox_inches="tight")
     plt.close(fig)
 
 
 # ---------------------------------------------------------------- 8. shadow performance
-def plot_shadow_performance(perf: pd.DataFrame):
+def plot_shadow_performance(perf: pd.DataFrame, keys=("buy_hold", "live", "suite_v1", "suite_v1_core50"),
+                            fname="shadow_performance.png", names=None):
     """Cumulative return since the shadow log started. Needs at least 2 held months."""
     if perf is None or len(perf) < 2:
         return False
     idx = pd.PeriodIndex(perf["held_month"], freq="M").to_timestamp()
     fig, ax = plt.subplots(figsize=(10, 4))
     series = {}
-    for k in ("buy_hold", "live", "suite_v1", "suite_v1_core50"):
+    for k in keys:
         s = pd.Series((1 + perf[k].values).cumprod() - 1, index=idx)
         start = pd.Series([0.0], index=[idx[0] - pd.offsets.MonthBegin(1)])
         s = pd.concat([start, s])
         series[k] = s
-        ax.plot(s.index, s, color=COLORS[k], lw=2, ls="--" if k == "suite_v1_core50" else "-", label=NAMES[k],
+        ax.plot(s.index, s, color=COLORS[k], lw=2, ls="--" if k in DASHED else "-", label=_nm(k, names),
                 marker="o", ms=4)
     ax.yaxis.set_major_formatter(pct)
     ax.axhline(0, color=INK2, lw=0.8)
     ax.set_title("Shadow Record: Cumulative Return Since Tracking Began (Out Of Sample)")
     ax.legend(loc="upper left", fontsize=9.5)
-    _end_labels(ax, series, fmt=lambda v: f"{v:+.1%}")
+    _end_labels(ax, series, fmt=lambda v: f"{v:+.1%}", names=names)
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
     fig.tight_layout(rect=(0, 0, 0.84, 1))
-    fig.savefig(ASSET_DIR / "shadow_performance.png", dpi=160)
+    fig.savefig(ASSET_DIR / fname, dpi=160)
     plt.close(fig)
     return True
 

@@ -8,7 +8,7 @@ import pandas as pd
 from insights.backtest import build_strategy_panel, metrics_table
 from insights.config import ASSET_DIR, COST_PER_TURNOVER, DATA_DIR, MAPPING, OUTPUT_DIR, START_DATE
 from insights.data import build_monthly_panel, load_raw_series, realised_vol_monthly
-from insights import charts
+from insights import charts, vwra
 from insights.report import build_dashboard_html, latest_signal_row
 from insights.signals import build_paulsen_fci
 from insights.votes import append_shadow_log, compute_votes, shadow_performance, suite_backtest, suite_exposures
@@ -64,6 +64,9 @@ def main():
     build_dashboard_html(panel, metrics, last_obs, flags,
                          suite=dict(votes=votes, exposures=exposures, log=shadow_log, perf=shadow_perf,
                                     metrics=suite_metrics, perf_chart=perf_chart))
+
+    # Second model: VWRA (global equities), its own page docs/vwra.html. Never blocks the QQQ build.
+    vwra.build(transformed, indicator, today)
 
     latest = latest_signal_row(panel)
     print("\nDashboard generated successfully.")

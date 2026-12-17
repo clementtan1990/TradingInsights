@@ -40,6 +40,42 @@ def title_case(text: str) -> str:
     return re.sub(r"(?<![\w'/])[a-z][a-z']*(?![\w/])", fix, text)
 
 
+PAGES = [("index.html", "QQQ: FCI And Suite"), ("vwra.html", "VWRA: Global Trend")]
+_CSS = """
+        body { font-family: Arial, sans-serif; margin: 32px; background: #f7f7f7; color: #222; }
+        h1, h2 { margin-bottom: 8px; }
+        .card { background: white; padding: 18px; margin-bottom: 20px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.12); overflow-x: auto; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+        .metric { background: #fafafa; padding: 12px; border-radius: 8px; border: 1px solid #ddd; }
+        .metric-label { font-size: 12px; color: #666; }
+        .metric-value { font-size: 22px; font-weight: bold; margin-top: 4px; }
+        img { width: 100%; max-width: 1000px; display: block; margin: 8px 0; border: 1px solid #ddd; border-radius: 6px; background: white; }
+        table { border-collapse: collapse; width: 100%; background: white; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: right; white-space: nowrap; }
+        th:first-child, td:first-child { text-align: left; }
+        th { background: #eee; }
+        .signal { color: SIGNAL; }
+        .restrictive { color: #b00020; }
+        .easy { color: #147a00; }
+        .scroll { overflow-x: auto; }
+        .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+        .note { color: #555; font-size: 14px; line-height: 1.5; }
+        .nav { display: flex; gap: 8px; margin: 4px 0 18px; flex-wrap: wrap; }
+        .nav a { padding: 6px 12px; border-radius: 16px; background: #fff; border: 1px solid #ccc; color: #222; text-decoration: none; font-size: 14px; }
+        .nav a.active { background: #222; color: #fff; border-color: #222; }
+"""
+
+
+def page_css(risk_on: bool) -> str:
+    return _CSS.replace("SIGNAL", "#147a00" if risk_on else "#b00020")
+
+
+def nav(active: str) -> str:
+    links = "".join(f'<a href="{h}" class="{"active" if h == active else ""}">{escape(t)}</a>' for h, t in PAGES)
+    return f'<div class="nav">{links}</div>'
+
+
+
 def format_pct(x):
     return "n/a" if pd.isna(x) else f"{x:.1%}"
 
@@ -146,30 +182,12 @@ def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: p
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Insights Dashboard</title>
-    <style>
-        body {{ font-family: Arial, sans-serif; margin: 32px; background: #f7f7f7; color: #222; }}
-        h1, h2 {{ margin-bottom: 8px; }}
-        .card {{ background: white; padding: 18px; margin-bottom: 20px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.12); overflow-x: auto; }}
-        .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }}
-        .metric {{ background: #fafafa; padding: 12px; border-radius: 8px; border: 1px solid #ddd; }}
-        .metric-label {{ font-size: 12px; color: #666; }}
-        .metric-value {{ font-size: 22px; font-weight: bold; margin-top: 4px; }}
-        img {{ width: 100%; max-width: 1000px; display: block; margin: 8px 0; border: 1px solid #ddd; border-radius: 6px; background: white; }}
-        table {{ border-collapse: collapse; width: 100%; background: white; }}
-        th, td {{ border: 1px solid #ddd; padding: 8px; text-align: right; white-space: nowrap; }}
-        th:first-child, td:first-child {{ text-align: left; }}
-        th {{ background: #eee; }}
-        .signal {{ color: {"#147a00" if risk_on else "#b00020"}; }}
-        .restrictive {{ color: #b00020; }}
-        .easy {{ color: #147a00; }}
-        .scroll {{ overflow-x: auto; }}
-        .two {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }}
-        .note {{ color: #555; font-size: 14px; line-height: 1.5; }}
-    </style>
+    <style>{page_css(risk_on)}</style>
 </head>
 <body>
 
 <h1>Financial Conditions Index Dashboard</h1>
+{nav("index.html")}
 <p>Last Updated: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}</p>
 
 <div class="card">

@@ -1,0 +1,6 @@
+,0
+"('NDX', 'mean(trend, curve) x vol')","{'point': np.float64(-0.021), 'ci90': (np.float64(-0.169), np.float64(0.094)), 'p_better': 0.37}"
+"('NDX', 'Trend x vol')","{'point': np.float64(-0.004), 'ci90': (np.float64(-0.009), np.float64(-0.001)), 'p_better': 0.0}"
+"('NDX', 'Suite v1: mean(FCI, trend, curve) x vol')","{'point': np.float64(-0.016), 'ci90': (np.float64(-0.209), np.float64(0.133)), 'p_better': 0.4}"
+"('COMP', 'mean(trend, curve) x vol')","{'point': np.float64(0.024), 'ci90': (np.float64(-0.102), np.float64(0.12)), 'p_better': 0.63}"
+"('COMP', 'Trend x vol')","{'point': np.float64(-0.002), 'ci90': (np.float64(-0.007), np.float64(0.003)), 'p_better': 0.26}"
