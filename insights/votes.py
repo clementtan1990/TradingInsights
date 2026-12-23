@@ -5,9 +5,10 @@ of t: 1 = risk-on, 0 = risk-off, NaN while unavailable. A scaler is in [0, 1] an
 multiplies exposure. A suite maps votes to a QQQ exposure in [0, 1]; the rest sits
 in cash (modelled as T-bills).
 
-The live decision rule is unchanged ("live" = FCI AND trend). Suites v1 and v2 are
-shadow-tracked: logged every month, never used for the live signal. Suite v2 weighs
-three families equally: price (trend), policy (FCI, real rate), markets (curve, NFCI).
+Suite v2 is the live rule (owner decision 2026-12-24). It weighs three families equally:
+price (trend), policy (FCI, real rate), markets (curve, NFCI), times the vol scaler, in
+thirds. The key "live" is the retired rule (FCI AND trend), kept for the record and for the
+frozen suite v1 log; it is no longer shown on the dashboard.
 """
 from __future__ import annotations
 
@@ -88,10 +89,10 @@ def suite_exposures(V: pd.DataFrame) -> pd.DataFrame:
 
 
 SUITE_LABELS = {
-    "live": "Live Rule: FCI AND Trend",
+    "live": "Retired Rule: FCI AND Trend",
     "suite_v1": "Suite v1 (Shadow): Mean(FCI, Trend, Curve) x Vol Scaler",
     "suite_v1_core50": "Suite v1 With A 50% Core",
-    "suite_v2": "Suite v2 (Shadow): Families (Trend | FCI, Real Rate | Curve, NFCI) x Vol Scaler",
+    "suite_v2": "Suite v2 (Live): Families (Trend | FCI, Real Rate | Curve, NFCI) x Vol Scaler",
     "trend_only": "Trend Only",
     "buy_hold": "Buy & Hold",
 }

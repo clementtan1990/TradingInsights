@@ -176,13 +176,13 @@ def test_charts_render_on_synthetic_data(tmp_path, monkeypatch):
     V = compute_votes(df, fci, rvol)
     E = suite_exposures(V)
     R = charts.strategy_returns(panel, E)
-    assert list(R.columns) == ["buy_hold", "trend", "live"]  # suite_v2 needs real-rate / NFCI inputs
+    assert list(R.columns) == ["buy_hold", "trend"]  # suite_v2 needs real-rate / NFCI inputs
     charts.plot_recent(panel); charts.plot_fci_vs_nasdaq(panel); charts.plot_equity(R); charts.plot_drawdown(R)
     charts.plot_exposure_history(E); charts.plot_vote_heatmap(V, E)
     stats, base, cov = charts.vote_track_record(panel, V, E)
     charts.plot_vote_track_record(stats, base, cov)
     perf = pd.DataFrame({"held_month": ["2026-01", "2026-02"], **{k: [0.01, -0.02] for k in
-                         ["buy_hold", "live", "suite_v2"]}})
+                         ["buy_hold", "trend_only", "suite_v2"]}})
     assert charts.plot_shadow_performance(perf) and not charts.plot_shadow_performance(perf.iloc[:1])
     assert {"recent.png", "fci_vs_nasdaq.png", "strategy_equity_curve.png", "drawdown.png", "exposure_history.png",
             "vote_heatmap.png", "vote_track_record.png", "shadow_performance.png"} <= {p.name for p in tmp_path.iterdir()}

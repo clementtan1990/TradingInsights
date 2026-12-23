@@ -26,15 +26,17 @@ COLORS = {
     "suite_v1_core50": "#6a4ce2",
     "live_core50": "#6a4ce2",
     "suite_v2": "#d6336c",
+    "trend_only": "#f47230",
 }
 NAMES = {
     "buy_hold": "Buy & Hold",
     "trend": "Trend Only",
-    "live": "Live Rule",
+    "live": "Retired Rule (FCI And Trend)",
     "suite_v1": "Suite v1",
     "suite_v1_core50": "Suite v1 + 50% Core",
     "live_core50": "Live Rule + 50% Core",
-    "suite_v2": "Suite v2",
+    "suite_v2": "Suite v2 (Live)",
+    "trend_only": "Trend Only",
 }
 DASHED = ("suite_v1_core50", "live_core50")
 
@@ -43,7 +45,7 @@ def _nm(k, names=None):
     return (names or {}).get(k, NAMES.get(k, k))
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 ON, OFF = "#257de0", "#f47230"
-OUT_SHADE = "#f47230"  # months the live rule held cash
+OUT_SHADE = "#f47230"  # months the live rule (suite v2) held less than 100% QQQ
 REC_SHADE = "#9a9a9a"
 SPLIT = pd.Timestamp("2005-01-01")  # sub-period split used in the research
 
@@ -80,6 +82,15 @@ def _shade(ax, flag: pd.Series, color, alpha, label=None):
     return mpatches.Patch(color=color, alpha=alpha, label=label) if label else None
 
 
+def _shade_exposure(ax, exposure: pd.Series, index, label=None):
+    """Shade each month by how much of the position the live rule kept out of QQQ (darker = less QQQ)."""
+    e = exposure.reindex(index)
+    for date, v in e.items():
+        if pd.notna(v) and v < 1:
+            ax.axvspan(date, date + pd.offsets.MonthBegin(1), color=OUT_SHADE, alpha=0.30 * (1 - v), linewidth=0)
+    return mpatches.Patch(color=OUT_SHADE, alpha=0.2, label=label) if label else None
+
+
 def _years(ax, base=5):
     ax.xaxis.set_major_locator(mdates.YearLocator(base=base))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
@@ -113,7 +124,6 @@ def strategy_returns(panel: pd.DataFrame, exposures: pd.DataFrame) -> pd.DataFra
     out = {
         "buy_hold": panel["buy_hold_ret"],
         "trend": panel["trend_ret"],
-        "live": panel["fci_trend_ret"],
     }
     for k in ("suite_v2",):
         if k not in exposures or exposures[k].isna().all():
@@ -129,14 +139,15 @@ def equity_and_drawdown(R: pd.DataFrame):
 
 
 # ---------------------------------------------------------------- 1. recent view
-def plot_recent(panel: pd.DataFrame, months: int = 36, px_col="nasdaq100", ma_col="ndx_10mma",
-                cash_col="fci_trend_signal", label="Nasdaq 100", fci_panel=True, fname="recent.png"):
+def plot_recent(panel: pd.DataFrame, exposure: pd.Series | None = None, months: int = 36, px_col="nasdaq100",
+                ma_col="ndx_10mma", label="Nasdaq 100", fci_panel=True, fname="recent.png"):
     d = panel.dropna(subset=[px_col]).iloc[-months:]
     if fci_panel:
         fig, (a1, a2) = plt.subplots(2, 1, figsize=(10, 6.2), sharex=True, gridspec_kw={"height_ratios": [1.4, 1]})
     else:
         fig, a1 = plt.subplots(figsize=(10, 4.4))
-    out = _shade(a1, d[cash_col] == 0, OUT_SHADE, 0.10, "Live Rule Says Cash")
+    exp = exposure if exposure is not None else panel["fci_trend_signal"]
+    out = _shade_exposure(a1, exp, d.index, "Suite v2 Below 100% (Darker = Less QQQ)")
     a1.plot(d.index, d[px_col], color=INK, lw=2, label=label)
     a1.plot(d.index, d[ma_col], color=COLORS["trend"], lw=2, ls="--", label="10-Month Average")
     last = d.index[-1]
@@ -153,7 +164,7 @@ def plot_recent(panel: pd.DataFrame, months: int = 36, px_col="nasdaq100", ma_co
         _save(fig, fname)
         return
 
-    _shade(a2, d["fci_trend_signal"] == 0, OUT_SHADE, 0.10)
+    _shade_exposure(a2, exp, d.index)
     f = d["fci"].dropna()
     a2.plot(f.index, f, color=COLORS["live"], lw=2)
     a2.axhline(FCI_UPPER, color=INK2, lw=1.2, ls="--")
@@ -170,7 +181,7 @@ def plot_recent(panel: pd.DataFrame, months: int = 36, px_col="nasdaq100", ma_co
 
 
 # ---------------------------------------------------------------- 2. full-history FCI vs Nasdaq
-def plot_fci_vs_nasdaq(panel: pd.DataFrame):
+def plot_fci_vs_nasdaq(panel: pd.DataFrame, exposure: pd.Series | None = None):
     d = panel.dropna(subset=["fci", "nasdaq100", "ndx_10mma"])
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(10, 6.8), sharex=True, gridspec_kw={"height_ratios": [1, 1.3]})
     rec = _shade(a1, d["recessions"] == 1, REC_SHADE, 0.25, "NBER Recession")
@@ -186,7 +197,8 @@ def plot_fci_vs_nasdaq(panel: pd.DataFrame):
     a1.legend(handles=h + [rec], loc="upper left", fontsize=9, ncol=3)
 
     _shade(a2, d["recessions"] == 1, REC_SHADE, 0.25)
-    cash = _shade(a2, d["fci_trend_signal"] == 0, OUT_SHADE, 0.12, "Live Rule Says Cash")
+    cash = _shade_exposure(a2, exposure if exposure is not None else panel["fci_trend_signal"], d.index,
+                           "Suite v2 Below 100% (Darker = Less QQQ)")
     a2.plot(d.index, d["nasdaq100"], color=INK, lw=1.6, label="Nasdaq 100")
     a2.plot(d.index, d["ndx_10mma"], color=COLORS["trend"], lw=1.4, label="10-Month Average")
     a2.set_yscale("log")
@@ -264,7 +276,7 @@ def plot_equity(R: pd.DataFrame, fname="strategy_equity_curve.png", names=None):
 
 
 # ---------------------------------------------------------------- 4. drawdown small multiples
-def plot_drawdown(R: pd.DataFrame, keys=("buy_hold", "trend", "live", "suite_v2"), fname="drawdown.png", names=None):
+def plot_drawdown(R: pd.DataFrame, keys=("buy_hold", "trend", "suite_v2"), fname="drawdown.png", names=None):
     _, dd = equity_and_drawdown(R)
     keys = [k for k in keys if k in dd]
     fig, axes = plt.subplots(len(keys), 1, figsize=(10, 2 * len(keys)), sharex=True, sharey=True)
@@ -286,7 +298,7 @@ def plot_drawdown(R: pd.DataFrame, keys=("buy_hold", "trend", "live", "suite_v2"
 
 
 # ---------------------------------------------------------------- 5. exposure history
-def plot_exposure_history(exposures: pd.DataFrame, years: int = 10, keys=("live", "suite_v2"),
+def plot_exposure_history(exposures: pd.DataFrame, years: int = 10, keys=("suite_v2",),
                           asset="QQQ", fname="exposure_history.png", names=None):
     keys = [k for k in keys if k in exposures and exposures[k].notna().any()]
     E = exposures.dropna(subset=list(keys))
@@ -317,8 +329,7 @@ def plot_vote_heatmap(votes: pd.DataFrame, exposures: pd.DataFrame, months: int 
     rows = [(k, l) for k, l in rows if k in V and V[k].notna().any()]
     n = len(V)
     extra = extra or [("volscale", "Vol Scaler", lambda v: f"{v:.2f}"),
-                      ("suite_v2", "Suite v2 Exposure", lambda v: f"{v:.0%}"),
-                      ("live", "Live Rule Exposure", lambda v: f"{v:.0%}")]
+                      ("suite_v2", "Suite v2 Exposure (Live)", lambda v: f"{v:.0%}")]
     extra = [e for e in extra if e[0] == "volscale" or (e[0] in E and E[e[0]].notna().any())]
     fig, ax = plt.subplots(figsize=(10, 0.45 * (len(rows) + len(extra or [])) + 1.2))
     ax.grid(False)
@@ -481,7 +492,7 @@ def plot_vote_track_record(stats: pd.DataFrame, base: float, coverage: pd.DataFr
 
 
 # ---------------------------------------------------------------- 8. shadow performance
-def plot_shadow_performance(perf: pd.DataFrame, keys=("buy_hold", "live", "suite_v2"),
+def plot_shadow_performance(perf: pd.DataFrame, keys=("buy_hold", "trend_only", "suite_v2"),
                             fname="shadow_performance.png", names=None):
     """Cumulative return since the shadow log started. Needs at least 2 held months."""
     if perf is None or len(perf) < 2:

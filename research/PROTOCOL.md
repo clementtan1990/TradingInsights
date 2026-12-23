@@ -19,7 +19,8 @@ goes through the same tests, so results are comparable and cannot be cherry-pick
   sits clearly below T-bills, reduce the modelled cash return to match.
 - **Exposure:** `exposure = floor + (1 − floor) × mean(votes)`. The default weights are
   equal, and the floor (for example 50% for a long-term core) is the owner's choice.
-  The live rule today is the special case "FCI AND trend" with a floor of 0.
+  The live rule is suite v2 (adopted 2026-12-24): three equal families (price; policy; markets),
+  times the vol scaler, in thirds. The earlier live rule was the special case "FCI AND trend".
 
 ## Standard tests (`research/lib/harness.py`)
 

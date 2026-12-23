@@ -74,8 +74,9 @@ _CSS = """
 """
 
 
-def page_css(risk_on: bool) -> str:
-    return _CSS.replace("SIGNAL", "#147a00" if risk_on else "#b00020")
+def page_css(exposure: float) -> str:
+    color = "#147a00" if exposure >= 1 else ("#b00020" if exposure <= 0 else "#b35c00")
+    return _CSS.replace("SIGNAL", color)
 
 
 def nav(active: str) -> str:
@@ -104,11 +105,11 @@ def format_metrics(metrics: pd.DataFrame) -> pd.DataFrame:
 
 
 def backtest_table(suite: dict | None, metrics: pd.DataFrame) -> str:
-    """Live rule, suite v2 and the benchmarks, for the full sample and before / after 2005."""
+    """Suite v2 (live) and the benchmarks, for the full sample and before / after 2005."""
     from .votes import SUITE_LABELS
     if not suite or not suite.get("periods"):
         return format_metrics(metrics).to_html(index=True, border=0)
-    short = {SUITE_LABELS["live"]: "Live Rule (FCI And Trend)", SUITE_LABELS["suite_v2"]: "Suite v2 (Shadow)",
+    short = {SUITE_LABELS["suite_v2"]: "Suite v2 (Live)",
              SUITE_LABELS["trend_only"]: "Trend Only", SUITE_LABELS["buy_hold"]: "Buy & Hold"}
     html = ""
     for period, sm in suite["periods"].items():
@@ -142,12 +143,9 @@ def suite_card(suite: dict) -> str:
             lvl = f" <span class='note'>({LEVELS[k][1].format(V.at[m, LEVELS[k][0]])})</span>"
         return f"<td class='{'easy' if v == 1 else 'restrictive'}'>{'On' if v == 1 else 'Off'}{lvl}</td>"
 
-    def used_in(k):
-        return "Live Rule, Suite v2" if k in ("trend", "fci") else "Suite v2"
-
-    vote_rows = "".join(f"<tr><td>{escape(meta['label'])}</td><td>{meta['family']}</td><td>{used_in(k)}</td>{vote_cell(k)}</tr>"
+    vote_rows = "".join(f"<tr><td>{escape(meta['label'])}</td><td>{meta['family']}</td>{vote_cell(k)}</tr>"
                         for k, meta in VOTES.items())
-    exp_keys = [k for k in ["live", "suite_v2", "trend_only", "buy_hold"] if k in E and pd.notna(E.at[m, k])]
+    exp_keys = [k for k in ["suite_v2", "trend_only", "buy_hold"] if k in E and pd.notna(E.at[m, k])]
     exp_rows = "".join(f"<tr><td>{escape(SUITE_LABELS[k])}</td><td>{E.at[m, k]:.0%}</td></tr>" for k in exp_keys)
     log2, perf2 = suite.get("log_v2"), suite.get("perf_v2")
     if log2 is None or log2.empty:
@@ -155,7 +153,7 @@ def suite_card(suite: dict) -> str:
     else:
         p2 = "<p class='note'>No completed month since inception yet.</p>"
         if perf2 is not None and not perf2.empty:
-            cum = {k: (1 + perf2[k]).prod() - 1 for k in ("live", "suite_v2", "trend_only", "buy_hold") if k in perf2}
+            cum = {k: (1 + perf2[k]).prod() - 1 for k in ("suite_v2", "trend_only", "buy_hold") if k in perf2}
             p2 = ("<table><tr><th>Since Inception (" + str(len(perf2)) + " month(s))</th><th>Return</th></tr>"
                   + "".join(f"<tr><td>{escape(SUITE_LABELS[k])}</td><td>{v:.1%}</td></tr>" for k, v in cum.items()) + "</table>")
         if suite.get("perf_chart"):
@@ -167,16 +165,17 @@ def suite_card(suite: dict) -> str:
 
     return f"""
 <div class="card">
-    <h2>Suite Monitor (Shadow Tracking): Signal {m:%b %Y}, For {nxt}</h2>
-    <p class="note">Suite v2 is <b>not</b> the live rule yet. It is recorded every month to build out-of-sample
-    evidence. Exposure is the share of QQQ to hold; the rest sits in cash.
+    <h2>Live Signal (Suite v2): Signal {m:%b %Y}, For {nxt}</h2>
+    <p class="note">Suite v2 is the <b>live rule</b> (adopted 2026-12-24; it replaced "FCI and trend"). Exposure is
+    the share of QQQ to hold; the rest sits in cash. Each month's row is logged and never rewritten, so the forward
+    record builds out-of-sample evidence.
     <b>Suite v2</b>: three equal families (price: trend; policy: FCI and real rate; markets: curve and NFCI), times
     the vol scaler, in steps of a third (0, 33%, 67%, 100%). See <code>research/notes/2026-12-23-stress-candidates.md</code>.</p>
     <h3>Votes</h3>
-    <div class="scroll"><table><tr><th>Indicator</th><th>Family</th><th>Used In</th><th>Reading</th></tr>{vote_rows}</table></div>
+    <div class="scroll"><table><tr><th>Indicator</th><th>Family</th><th>Reading</th></tr>{vote_rows}</table></div>
     <h3>QQQ Exposure</h3>
     <div class="scroll"><table><tr><th>Rule</th><th>Exposure</th></tr>{exp_rows}</table></div>
-    <h3>Shadow Log: Suite v2</h3>
+    <h3>Forward Record: Suite v2</h3>
     {log2_html}
     <p class="note">Backtest results for these rules are in <b>Backtest Metrics</b> at the bottom of the page.</p>
 </div>"""
@@ -191,10 +190,19 @@ def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: p
     latest = latest_signal_row(panel)
     prev_fci = panel["fci"].dropna().loc[: latest.name].iloc[-2]
     latest_month = latest.name.strftime("%b %Y")
-    fci_ok, trend_ok = bool(latest["fci_ok"]), bool(latest["trend_ok"])
-    risk_on = fci_ok and trend_ok
-    model_signal = "Nasdaq / Risk-on" if risk_on else "Cash / Defensive"
-    next_month = (latest.name + pd.offsets.MonthBegin(1)).strftime("%b %Y")
+    trend_ok = bool(latest["trend_ok"])
+    E2 = suite["exposures"]["suite_v2"].dropna() if suite else pd.Series(dtype=float)
+    if not E2.empty:
+        sig_m = E2.index[-1]
+        exposure = float(E2.iloc[-1])
+        latest_month = sig_m.strftime("%b %Y")
+        Vm = suite["votes"].loc[sig_m]
+        fam = (f"Price {Vm['trend']:.0f}/1, Policy {Vm['fci'] + Vm['real_rate']:.0f}/2, "
+               f"Markets {Vm['curve'] + Vm['nfci']:.0f}/2; Vol Scaler {Vm['volscale']:.2f}")
+    else:
+        sig_m, exposure, fam = latest.name, float(latest["fci_ok"] and latest["trend_ok"]), ""
+    model_signal = f"{exposure:.0%} QQQ"
+    next_month = (sig_m + pd.offsets.MonthBegin(1)).strftime("%b %Y")
 
     comp = flags.loc[latest.name].map(lambda v: "restrictive" if v == 1 else ("easy" if v == 0 else "n/a"))
     comp_rows = "".join(
@@ -217,7 +225,7 @@ def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: p
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Insights Dashboard</title>
-    <style>{page_css(risk_on)}</style>
+    <style>{page_css(exposure)}</style>
 </head>
 <body>
 
@@ -229,11 +237,11 @@ def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: p
     <h2>Current Regime</h2>
     <div class="grid">
         <div class="metric"><div class="metric-label">Signal Month (Latest Complete)</div><div class="metric-value">{latest_month}</div></div>
-        <div class="metric"><div class="metric-label">FCI 3m Avg</div><div class="metric-value">{latest["fci"]:.2f}</div></div>
-        <div class="metric"><div class="metric-label">Previous FCI</div><div class="metric-value">{prev_fci:.2f}</div></div>
+        <div class="metric"><div class="metric-label">FCI 3m Avg (Previous)</div><div class="metric-value">{latest["fci"]:.2f} <span class="note">({prev_fci:.2f})</span></div></div>
         <div class="metric"><div class="metric-label">Nasdaq vs 10MMA</div><div class="metric-value">{"Above" if trend_ok else "Below"}</div></div>
-        <div class="metric"><div class="metric-label">Model Signal For {next_month}</div><div class="metric-value signal">{model_signal}</div></div>
+        <div class="metric"><div class="metric-label">Live Rule (Suite v2) For {next_month}</div><div class="metric-value signal">{model_signal}</div></div>
     </div>
+    <p class="note">Votes on: {escape(fam)}. The rest of the position sits in the cash account.</p>
 </div>
 
 {suite_card(suite) if suite else ""}
@@ -261,7 +269,8 @@ def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: p
 <div class="card">
     <h2>Last 3 Years</h2>
     <img src="assets/recent.png" alt="Nasdaq 100, 10-month average and FCI, last 3 years">
-    <p class="note">Shaded months are when the live rule (FCI and trend both on) said hold cash.</p>
+    <p class="note">Shading shows months when the live rule (suite v2) held less than 100% QQQ: light at 67%,
+    darker at 33%, darkest at 0%.</p>
 </div>
 
 <div class="card">
@@ -282,7 +291,7 @@ def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: p
     <h2>Strategy Equity Curve</h2>
     <img src="assets/strategy_equity_curve.png" alt="Growth of $1 by strategy and relative to buy and hold">
     <p class="note">All of this is in-sample: the rules were chosen with this history in view. The forward
-    (out-of-sample) record is the shadow log above.</p>
+    (out-of-sample) record of the live rule is in the Live Signal card above.</p>
 </div>
 
 <div class="card">

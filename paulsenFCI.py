@@ -27,7 +27,7 @@ def main():
     panel = build_strategy_panel(transformed, indicator)
     metrics = metrics_table(panel)
 
-    # Votes and suite v2 shadow tracking (does not affect the live signal).
+    # Votes and the live rule (suite v2), with its append-only forward record.
     # The suite v1 log (docs/data/shadow_log.csv) was frozen on 2026-12-24 and is no longer appended.
     ndx_rvol = realised_vol_monthly(series["nasdaq100"], today)
     votes = compute_votes(transformed, indicator, ndx_rvol)
@@ -58,8 +58,8 @@ def main():
 
     # Charts
     R = charts.strategy_returns(panel, exposures)
-    charts.plot_recent(panel)
-    charts.plot_fci_vs_nasdaq(panel)
+    charts.plot_recent(panel, exposures["suite_v2"])
+    charts.plot_fci_vs_nasdaq(panel, exposures["suite_v2"])
     charts.plot_fci_history(indicator, raw["recessions"])
     charts.plot_equity(R)
     charts.plot_drawdown(R)

@@ -11,6 +11,19 @@ Template:
 ```
 
 
+
+## 2026-12-24: Suite v2 becomes the live rule
+- Owner decision: suite v2 replaces "FCI AND trend" as the live rule for QQQ exposure. Signal Nov 2026
+  -> **33% QQQ for Dec 2026** (price off; policy 1/2; markets 2/2; vol scaler 0.42).
+- Evidence: `research/notes/2026-12-23-stress-candidates.md`, `2026-12-24-attribution-and-main-street-meter.md`.
+  NDX 1987-2026 in-sample backtest: 12.5% CAGR, Sharpe 0.69, worst drawdown -27% (retired rule 11.4%,
+  0.63, -25%; trend only 12.1%, 0.57, -29%; buy and hold 13.9%, 0.55, -81%). Composite 1973-86 (before
+  the Nasdaq-100 existed): Sharpe 0.38 vs trend 0.33.
+- Research view: the forward record has one month. The evidence is mostly in-sample, and the NFCI is
+  re-estimated over history, so expect live results to be weaker than the backtest. Review after 12
+  logged months against trend only and buy and hold.
+- Practice: rebalance once a month on the 3rd US trading day; about 3-4 changes a year, in thirds;
+  risk-off money in the brokerage cash account.
 ## 2026-12-24: Scope: Nasdaq only
 - Owner decision: the account trades the Nasdaq-100 (QQQ) only. The VWRA model and page are dropped
   (never published; research notes kept). Position sizing of a core (e.g. by the Main Street Meter) is

@@ -37,6 +37,10 @@ All decisions are recorded in `portfolio/decision_log.md`.
 Goal: a suite of reliable, systematic monthly indicators ("votes") combined into one
 QQQ exposure. See `research/PROTOCOL.md`.
 
+**Live rule: suite v2** (owner decision 2026-12-24): three equal families, price (10-month trend),
+policy (FCI below 6, real policy rate below 2%) and markets (10y-3m curve positive, Chicago Fed NFCI
+below 0), times the vol scaler, rounded to 0/33/67/100% QQQ. It replaced "FCI AND trend".
+
 Workflow: idea → `research/backlog.md` → researcher writes a note with a verdict
 (`adopt` / `reject` / `needs-more-data`) → user approves → implementer builds it,
 links the note in the commit message and moves the backlog item to Done.
@@ -71,7 +75,7 @@ The keyless download needs `fred.stlouisfed.org` to be reachable (it is allowed 
 the "TradingInsights" cloud environment). Run local builds in a scratch copy. The
 workflow is the only writer of `docs/` on `main`.
 
-`docs/data/shadow_log_v2.csv` (QQQ suite v2) is the forward (out-of-sample) record. The build appends
+`docs/data/shadow_log_v2.csv` (QQQ suite v2, the live rule) is the forward (out-of-sample) record. The build appends
 one row per new signal month. `docs/data/shadow_log.csv` (suite v1) was frozen on 2026-12-24 and is
 no longer appended. Both are append-only history: never edit, regenerate or delete them.
 
