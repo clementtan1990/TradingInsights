@@ -12,7 +12,7 @@ from insights.data import apply_publication_delay, build_monthly_panel, load_raw
 from insights import charts
 from insights.report import build_dashboard_html, latest_signal_row
 from insights.signals import build_paulsen_fci
-from insights.votes import (append_shadow_log, append_shadow_log_v2, compute_votes, shadow_performance,
+from insights.votes import (append_shadow_log_v2, compute_votes, shadow_performance,
                             suite_backtest, suite_exposures)
 
 
@@ -27,17 +27,25 @@ def main():
     panel = build_strategy_panel(transformed, indicator)
     metrics = metrics_table(panel)
 
-    # Suite v1 shadow tracking (does not affect the live signal)
+    # Votes and suite v2 shadow tracking (does not affect the live signal).
+    # The suite v1 log (docs/data/shadow_log.csv) was frozen on 2026-12-24 and is no longer appended.
     ndx_rvol = realised_vol_monthly(series["nasdaq100"], today)
     votes = compute_votes(transformed, indicator, ndx_rvol)
     exposures = suite_exposures(votes)
-    shadow_log = append_shadow_log(DATA_DIR / "shadow_log.csv", votes, exposures, indicator, panel["nasdaq100"], today)
-    shadow_perf = shadow_performance(shadow_log, panel["ndx_ret"], panel["cash_ret"])
     shadow_log_v2 = append_shadow_log_v2(DATA_DIR / "shadow_log_v2.csv", votes, exposures, panel["nasdaq100"], today)
-    shadow_perf_v2 = shadow_performance(shadow_log_v2, panel["ndx_ret"], panel["cash_ret"], keys=("suite_v2",))
+    # live rule and trend only follow from the logged trend and FCI votes
+    log_rules = shadow_log_v2.assign(live=shadow_log_v2["trend"] * shadow_log_v2["fci"], trend_only=shadow_log_v2["trend"]) \
+        if not shadow_log_v2.empty else shadow_log_v2
+    shadow_perf_v2 = shadow_performance(log_rules, panel["ndx_ret"], panel["cash_ret"], keys=("suite_v2", "live", "trend_only"))
     suite_metrics = suite_backtest(exposures, panel["ndx_ret"], panel["cash_ret"], panel["in_sample"], COST_PER_TURNOVER)
+    idx = panel.index
+    suite_periods = {"1987-2026": suite_metrics,
+                     "1987-2004": suite_backtest(exposures, panel["ndx_ret"], panel["cash_ret"],
+                                                 panel["in_sample"] & (idx < "2005-01-01"), COST_PER_TURNOVER),
+                     "2005-2026": suite_backtest(exposures, panel["ndx_ret"], panel["cash_ret"],
+                                                 panel["in_sample"] & (idx >= "2005-01-01"), COST_PER_TURNOVER)}
     votes.join(exposures).to_csv(DATA_DIR / "votes_and_exposures.csv")
-    suite_metrics.to_csv(DATA_DIR / "suite_backtest_metrics.csv")
+    pd.concat(suite_periods, names=["period", "rule"]).to_csv(DATA_DIR / "suite_backtest_metrics.csv")
 
     raw.to_csv(DATA_DIR / "raw_fred_data.csv")
     last_obs.to_csv(DATA_DIR / "data_freshness.csv")
@@ -61,16 +69,14 @@ def main():
     charts.plot_vote_track_record(track, base_rate, coverage)
     track.assign(base_rate=base_rate).to_csv(DATA_DIR / "vote_track_record.csv")
     coverage.to_csv(DATA_DIR / "vote_episode_coverage.csv")
-    perf_both = (shadow_perf_v2.merge(shadow_perf[["held_month", "live"]], on="held_month")
-                 if not shadow_perf_v2.empty and not shadow_perf.empty else pd.DataFrame())
-    perf_chart = charts.plot_shadow_performance(perf_both)
+    perf_chart = charts.plot_shadow_performance(shadow_perf_v2)
     for name in charts.OBSOLETE_ASSETS:  # charts the dashboard no longer shows
         (ASSET_DIR / name).unlink(missing_ok=True)
     (DATA_DIR / "forward_returns_by_fci_quartile.csv").unlink(missing_ok=True)
 
     build_dashboard_html(panel, metrics, last_obs, flags,
-                         suite=dict(votes=votes, exposures=exposures, log=shadow_log, perf=shadow_perf,
-                                    metrics=suite_metrics, perf_chart=perf_chart,
+                         suite=dict(votes=votes, exposures=exposures, metrics=suite_metrics, periods=suite_periods,
+                                    perf_chart=perf_chart,
                                     log_v2=shadow_log_v2, perf_v2=shadow_perf_v2))
 
 
@@ -81,7 +87,7 @@ def main():
     print(metrics.round(3).to_string())
     last = exposures.dropna().iloc[-1]
     print(f"Suite exposures ({exposures.dropna().index[-1]:%Y-%m}): " + ", ".join(f"{k} {v:.0%}" for k, v in last.items()))
-    print(f"Shadow log: {len(shadow_log)} month(s) logged; suite v2 log: {len(shadow_log_v2)}")
+    print(f"Suite v2 shadow log: {len(shadow_log_v2)} month(s)")
 
 
 if __name__ == "__main__":

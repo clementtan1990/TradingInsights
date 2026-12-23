@@ -71,9 +71,9 @@ The keyless download needs `fred.stlouisfed.org` to be reachable (it is allowed 
 the "TradingInsights" cloud environment). Run local builds in a scratch copy. The
 workflow is the only writer of `docs/` on `main`.
 
-`docs/data/shadow_log.csv` (QQQ suite v1) and `docs/data/shadow_log_v2.csv` (QQQ suite v2)
-are the forward (out-of-sample) records. They are append-only: never edit,
-regenerate or delete them. The build appends one row per new signal month.
+`docs/data/shadow_log_v2.csv` (QQQ suite v2) is the forward (out-of-sample) record. The build appends
+one row per new signal month. `docs/data/shadow_log.csv` (suite v1) was frozen on 2026-12-24 and is
+no longer appended. Both are append-only history: never edit, regenerate or delete them.
 
 The account trades the Nasdaq-100 only (owner decision 2026-12-24). The VWRA model was built and
 then dropped; its research notes stay in `research/notes/` for reference.

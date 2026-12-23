@@ -103,10 +103,25 @@ def format_metrics(metrics: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def backtest_table(suite: dict | None, metrics: pd.DataFrame) -> str:
+    """Live rule, suite v2 and the benchmarks, for the full sample and before / after 2005."""
+    from .votes import SUITE_LABELS
+    if not suite or not suite.get("periods"):
+        return format_metrics(metrics).to_html(index=True, border=0)
+    short = {SUITE_LABELS["live"]: "Live Rule (FCI And Trend)", SUITE_LABELS["suite_v2"]: "Suite v2 (Shadow)",
+             SUITE_LABELS["trend_only"]: "Trend Only", SUITE_LABELS["buy_hold"]: "Buy & Hold"}
+    html = ""
+    for period, sm in suite["periods"].items():
+        rows = [i for i in short if i in sm.index]
+        t = format_metrics(sm.loc[rows]).rename(index=short, columns={"Sharpe (Excess Over T-Bills)": "Sharpe"})
+        html += f"<h3>{escape(period)}</h3><div class='scroll'>{t.to_html(border=0)}</div>"
+    return html
+
+
 def suite_card(suite: dict) -> str:
     from .votes import SUITE_LABELS, VOTES
 
-    V, E, log, perf, sm = suite["votes"], suite["exposures"], suite["log"], suite["perf"], suite["metrics"]
+    V, E = suite["votes"], suite["exposures"]
     ready = E["suite_v2"].dropna() if "suite_v2" in E else pd.Series(dtype=float)
     if ready.empty:
         return ""
@@ -134,20 +149,13 @@ def suite_card(suite: dict) -> str:
                         for k, meta in VOTES.items())
     exp_keys = [k for k in ["live", "suite_v2", "trend_only", "buy_hold"] if k in E and pd.notna(E.at[m, k])]
     exp_rows = "".join(f"<tr><td>{escape(SUITE_LABELS[k])}</td><td>{E.at[m, k]:.0%}</td></tr>" for k in exp_keys)
-    from .votes import SUITE_LABELS as _L
-    keep = [_L[k] for k in ("live", "suite_v2", "trend_only", "buy_hold") if k in _L]
-    bt = format_metrics(sm.loc[[i for i in keep if i in sm.index]]).to_html(border=0)
-
     log2, perf2 = suite.get("log_v2"), suite.get("perf_v2")
     if log2 is None or log2.empty:
         log2_html = "<p class='note'>The suite v2 log starts with the next build.</p>"
     else:
         p2 = "<p class='note'>No completed month since inception yet.</p>"
         if perf2 is not None and not perf2.empty:
-            cum = {"suite_v2": (1 + perf2["suite_v2"]).prod() - 1, "buy_hold": (1 + perf2["buy_hold"]).prod() - 1}
-            if perf is not None and not perf.empty:  # live rule and trend from the v1 log, same held months
-                pv = perf[perf["held_month"].isin(perf2["held_month"])]
-                cum.update({k: (1 + pv[k]).prod() - 1 for k in ("live", "trend_only") if k in pv})
+            cum = {k: (1 + perf2[k]).prod() - 1 for k in ("live", "suite_v2", "trend_only", "buy_hold") if k in perf2}
             p2 = ("<table><tr><th>Since Inception (" + str(len(perf2)) + " month(s))</th><th>Return</th></tr>"
                   + "".join(f"<tr><td>{escape(SUITE_LABELS[k])}</td><td>{v:.1%}</td></tr>" for k, v in cum.items()) + "</table>")
         if suite.get("perf_chart"):
@@ -170,8 +178,7 @@ def suite_card(suite: dict) -> str:
     <div class="scroll"><table><tr><th>Rule</th><th>Exposure</th></tr>{exp_rows}</table></div>
     <h3>Shadow Log: Suite v2</h3>
     {log2_html}
-    <h3>Backtest: Suite v2 Against The Live Rule And Benchmarks (Same Sample As Below; In-Sample)</h3>
-    {bt}
+    <p class="note">Backtest results for these rules are in <b>Backtest Metrics</b> at the bottom of the page.</p>
 </div>"""
 
 
@@ -296,8 +303,8 @@ def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: p
 
 <div class="card">
     <h2>Backtest Metrics</h2>
-    {format_metrics(metrics.drop(index=[i for i in metrics.index if i.startswith("FCI <")])).to_html(index=True, border=0)}
-    <p class="note">Signal at month-end, position held the following month. Out-of-market months earn
+    {backtest_table(suite, metrics)}
+    <p class="note">Sharpe is measured on returns above T-bills. Signal at month-end, position held the following month. Out-of-market months earn
     3-month T-bills (TB3MS). Costs {COST_PER_TURNOVER:.2%} per switch. Nasdaq 100 is a price index
     (dividends excluded), which understates buy-and-hold by roughly the dividend yield.
     Revisions to macro data are not modelled (latest vintages are used).
