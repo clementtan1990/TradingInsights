@@ -125,3 +125,38 @@ core of the same average size:
 about 50% in the 1970s and 2010-14. For an owner who wants a permanent core, sizing it with the MSM beats
 a fixed core of the same size in two of three periods and ties in the third. Any core still lowers Sharpe
 against no core: it buys staying invested, not risk-adjusted return. Today: MSM 23rd percentile → 50% core.
+
+## 5. Suite v2 by family in thirds: correlations and the vol scaler (`families_vol.py`)
+
+Owner decision: no position sizing yet; suite v2 = three equal families, rounded to thirds.
+
+**Family correlations** (monthly family scores; policy and markets are averages of two votes):
+
+| | Price | Policy | Markets |
+|---|---|---|---|
+| COMP 1973-2026: Price (trend) | 1 | 0.13 | 0.23 |
+| Policy (FCI, real rate) | | 1 | 0.40 |
+| NDX 1987-2026: Price (trend) | 1 | -0.01 | 0.11 |
+| Policy (FCI, real rate) | | 1 | 0.24 |
+
+Within families: FCI vs real rate 0.15, curve vs NFCI 0.17. The families are close to independent; policy
+and markets lean the same way 87% of the time, trend agrees with each about 70% of the time.
+
+**With vs without the vol scaler** (families, thirds; Sharpe / worst drawdown / average exposure):
+
+| Period | With scaler | Without | P(scaler helps) |
+|---|---|---|---|
+| COMP 1972-86 | 0.38 / -18% / 65% | identical | n/a (Composite vol stayed below 20%) |
+| NDX 1987-2004 | 0.58 / -25% / 61% | 0.53 / -58% / 78% | 0.69 |
+| NDX 2005-26 | 0.81 / -27% / 81% | 0.71 / -41% / 89% | 0.95 |
+
+The scaler changes the rounded exposure in 34% of months and is what caps the 2000-02 and 2008
+drawdowns. Keep it. Current reading: 33% with the scaler, 67% without.
+
+## Implementation (2026-12-24)
+
+Suite v2 shadow tracking is implemented: `insights/votes.py` (real-rate and NFCI votes, `suite_v2`,
+append-only `docs/data/shadow_log_v2.csv`, separate from the v1 log), FEDFUNDS / CPILFESL / NFCI in
+`insights/config.py`, NFCI re-dated to its publication day (+5 days), Suite Monitor card, heatmap,
+exposure history, drawdown and track-record charts. Backtest 1987-2026: CAGR 12.5%, Sharpe 0.69, worst
+drawdown -27%, about 3.6 changes a year.

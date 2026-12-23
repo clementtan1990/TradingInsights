@@ -96,3 +96,40 @@ def test_realised_vol_drops_partial_month():
                   index=pd.bdate_range("2026-09-01", periods=70))
     rv = realised_vol_monthly(d, pd.Timestamp("2026-11-20"))
     assert rv.index.max() == pd.Timestamp("2026-10-01")
+
+
+def test_suite_v2_families_and_thirds():
+    idx = months(4)
+    V = pd.DataFrame({"trend": [1.0, 0.0, 0.0, 1.0], "fci": [1.0, 0.0, 1.0, 0.0], "real_rate": [1.0, 1.0, 1.0, 0.0],
+                      "curve": [1.0, 1.0, 0.0, 1.0], "nfci": [1.0, 1.0, 0.0, 0.0],
+                      "volscale": [1.0, 0.42, 1.0, 1.0], "realised_vol": 0.2, "curve_spread": 1.0}, index=idx)
+    E = suite_exposures(V)
+    # (trend + mean(FCI, real rate) + mean(curve, NFCI)) / 3 x vol, rounded to thirds
+    #   1: 1 -> 1;  2: (0 + 0.5 + 1)/3 x 0.42 = 0.21 -> 1/3;  3: (0 + 1 + 0)/3 = 1/3;  4: (1 + 0 + 0.5)/3 = 0.5 -> 2/3 (round half to even: 1.5 -> 2)
+    assert E["suite_v2"].tolist() == pytest.approx([1.0, 1 / 3, 1 / 3, 2 / 3])
+
+
+def test_suite_v2_absent_inputs_give_nan_and_no_log(tmp_path):
+    from insights.votes import append_shadow_log_v2
+    panel, fci, rvol = make_inputs()
+    V = compute_votes(panel, fci, rvol)  # no fed_funds / core_cpi / nfci columns
+    E = suite_exposures(V)
+    assert E["suite_v2"].isna().all()
+    log = append_shadow_log_v2(tmp_path / "v2.csv", V, E, panel["nasdaq100"], pd.Timestamp("2022-01-20"))
+    assert log.empty and not (tmp_path / "v2.csv").exists()
+
+
+def test_suite_v2_log_is_append_only(tmp_path):
+    from insights.votes import append_shadow_log_v2
+    panel, fci, rvol = make_inputs()
+    panel["fed_funds"] = 3.0
+    panel["core_cpi"] = 100 * 1.003 ** np.arange(len(panel))
+    panel["nfci"] = -0.3
+    V = compute_votes(panel, fci, rvol); E = suite_exposures(V)
+    path = tmp_path / "shadow_log_v2.csv"
+    log1 = append_shadow_log_v2(path, V.iloc[:-2], E.iloc[:-2], panel["nasdaq100"], pd.Timestamp("2021-11-20"))
+    assert len(log1) == 1
+    before = path.read_text()
+    V2 = V.copy(); V2.loc[:, "nfci"] = 0.0  # revised history must not rewrite logged rows
+    log2 = append_shadow_log_v2(path, V2, suite_exposures(V2), panel["nasdaq100"], pd.Timestamp("2022-01-20"))
+    assert len(log2) == 3 and path.read_text().startswith(before)

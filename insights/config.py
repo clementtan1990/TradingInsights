@@ -37,12 +37,26 @@ MAPPING = {
     "tbill_3m": "TB3MS",  # % annualised, monthly average
     # Suite v1 (shadow): yield-curve vote uses GS10 - TB3MS (both monthly averages)
     "gs10": "GS10",
+    # Suite v2 (shadow): real policy rate and Chicago Fed financial conditions
+    "fed_funds": "FEDFUNDS",  # monthly average of the daily effective rate, known at month end
+    "core_cpi": "CPILFESL",
+    "nfci": "NFCI",  # weekly (Friday), published the following Wednesday
 }
 
 # Suite v1 (shadow-tracked; see research/notes/2026-12-16-indicator-suite-batch1.md)
 VOL_TARGET = 0.20          # volatility scaler = min(1, VOL_TARGET / realised vol of the month)
 EXPOSURE_STEP = 0.10       # suite exposures are rounded to 10% steps
 CORE_FLOOR_DISPLAY = 0.50  # also shown: suite v1 with a 50% core that is always held
+
+# Suite v2 (shadow-tracked; see research/notes/2026-12-23-stress-candidates.md and
+# research/notes/2026-12-24-attribution-and-main-street-meter.md). Three equal families:
+# price (trend), policy (FCI, real rate), markets (curve, NFCI); x vol scaler; 1/3 steps.
+REAL_RATE_MAX = 2.0     # real-rate vote on when fed funds minus core CPI y/y is below this (pct points)
+NFCI_MAX = 0.0          # NFCI vote on when financial conditions are looser than average (NFCI < 0)
+SUITE_V2_STEP = 1 / 3   # exposures 0, 33%, 67%, 100%
+
+# Days between an observation's date and its publication, applied before month-end sampling.
+PUBLICATION_DELAY_DAYS = {"nfci": 5}
 
 # Months by which each input is shifted before it is used in a signal, so the
 # signal for month t only contains data published by the end of month t.
@@ -62,6 +76,9 @@ RELEASE_LAG_MONTHS = {
     "1y_trsy": 0,
     "fed_deficit_nipa": 4,  # quarter dated at its first month; advance estimate ~1 month after quarter end
     "nasdaq100": 0,
+    "fed_funds": 0,
+    "core_cpi": 1,
+    "nfci": 0,  # publication delay handled by PUBLICATION_DELAY_DAYS
 }
 
 # ---------------------------------------------------------------- VWRA model (second dashboard, docs/vwra.html)

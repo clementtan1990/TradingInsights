@@ -17,7 +17,7 @@ import pandas as pd  # noqa: E402
 from .backtest import run_overlay  # noqa: E402
 from .config import ASSET_DIR, COST_PER_TURNOVER, FCI_LOWER, FCI_UPPER  # noqa: E402
 
-# Validated categorical slots (blue, orange, aqua, violet) plus a neutral grey for buy & hold.
+# Validated categorical slots (blue, orange, aqua, violet, magenta) plus a neutral grey for buy & hold.
 COLORS = {
     "buy_hold": "#8a8a8a",
     "trend": "#f47230",
@@ -25,6 +25,7 @@ COLORS = {
     "suite_v1": "#00b894",
     "suite_v1_core50": "#6a4ce2",
     "live_core50": "#6a4ce2",
+    "suite_v2": "#d6336c",
 }
 NAMES = {
     "buy_hold": "Buy & Hold",
@@ -33,6 +34,7 @@ NAMES = {
     "suite_v1": "Suite v1",
     "suite_v1_core50": "Suite v1 + 50% Core",
     "live_core50": "Live Rule + 50% Core",
+    "suite_v2": "Suite v2",
 }
 DASHED = ("suite_v1_core50", "live_core50")
 
@@ -113,7 +115,9 @@ def strategy_returns(panel: pd.DataFrame, exposures: pd.DataFrame) -> pd.DataFra
         "trend": panel["trend_ret"],
         "live": panel["fci_trend_ret"],
     }
-    for k in ("suite_v1", "suite_v1_core50"):
+    for k in ("suite_v1", "suite_v1_core50", "suite_v2"):
+        if k not in exposures or exposures[k].isna().all():
+            continue
         out[k] = run_overlay(exposures[k], panel["ndx_ret"], panel["cash_ret"], cost=COST_PER_TURNOVER)["ret"]
     R = pd.DataFrame(out).where(mask, np.nan)
     return R.loc[R.notna().all(axis=1)]
@@ -225,7 +229,7 @@ def plot_equity(R: pd.DataFrame, fname="strategy_equity_curve.png", names=None):
     keys = list(R.columns)
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(10, 7.4), sharex=True, gridspec_kw={"height_ratios": [1.5, 1]})
     for k in keys:
-        a1.plot(eq.index, eq[k], color=COLORS[k], lw=2.2 if k in ("live", "suite_v1") else 1.5,
+        a1.plot(eq.index, eq[k], color=COLORS[k], lw=2.2 if k in ("live", "suite_v1", "suite_v2") else 1.5,
                 ls="--" if k in DASHED else "-", label=_nm(k, names))
     a1.set_yscale("log")
     a1.yaxis.set_major_formatter(dollars)
@@ -239,7 +243,7 @@ def plot_equity(R: pd.DataFrame, fname="strategy_equity_curve.png", names=None):
 
     for k in keys:
         if k != "buy_hold":
-            a2.plot(rel.index, rel[k], color=COLORS[k], lw=1.8 if k in ("live", "suite_v1") else 1.3,
+            a2.plot(rel.index, rel[k], color=COLORS[k], lw=1.8 if k in ("live", "suite_v1", "suite_v2") else 1.3,
                     ls="--" if k in DASHED else "-")
     a2.axhline(1, color=COLORS["buy_hold"], lw=1.2)
     a2.set_yscale("log")
@@ -260,8 +264,9 @@ def plot_equity(R: pd.DataFrame, fname="strategy_equity_curve.png", names=None):
 
 
 # ---------------------------------------------------------------- 4. drawdown small multiples
-def plot_drawdown(R: pd.DataFrame, keys=("buy_hold", "trend", "live", "suite_v1"), fname="drawdown.png", names=None):
+def plot_drawdown(R: pd.DataFrame, keys=("buy_hold", "trend", "live", "suite_v1", "suite_v2"), fname="drawdown.png", names=None):
     _, dd = equity_and_drawdown(R)
+    keys = [k for k in keys if k in dd]
     fig, axes = plt.subplots(len(keys), 1, figsize=(10, 2 * len(keys)), sharex=True, sharey=True)
     for ax, k in zip(axes, keys):
         s = dd[k]
@@ -281,8 +286,9 @@ def plot_drawdown(R: pd.DataFrame, keys=("buy_hold", "trend", "live", "suite_v1"
 
 
 # ---------------------------------------------------------------- 5. exposure history
-def plot_exposure_history(exposures: pd.DataFrame, years: int = 10, keys=("live", "suite_v1", "suite_v1_core50"),
+def plot_exposure_history(exposures: pd.DataFrame, years: int = 10, keys=("live", "suite_v1", "suite_v2"),
                           asset="QQQ", fname="exposure_history.png", names=None):
+    keys = [k for k in keys if k in exposures and exposures[k].notna().any()]
     E = exposures.dropna(subset=list(keys))
     E = E[E.index >= E.index[-1] - pd.DateOffset(years=years)]
     # exposure decided at month-end t is held in t+1: plot as a step over the holding month
@@ -306,23 +312,30 @@ def plot_vote_heatmap(votes: pd.DataFrame, exposures: pd.DataFrame, months: int 
                       fname="vote_heatmap.png"):
     V = votes.dropna(subset=["trend", "fci", "curve", "volscale"]).iloc[-months:]
     E = exposures.reindex(V.index)
-    rows = rows or [("trend", "Trend (Nasdaq vs 10m Avg)"), ("fci", "FCI Below 6"), ("curve", "Yield Curve Positive")]
+    rows = rows or [("trend", "Trend (Nasdaq vs 10m Avg)"), ("fci", "FCI Below 6"), ("real_rate", "Real Rate Below 2%"),
+                    ("curve", "Yield Curve Positive"), ("nfci", "Chicago Fed NFCI Below 0")]
+    rows = [(k, l) for k, l in rows if k in V and V[k].notna().any()]
     n = len(V)
-    fig, ax = plt.subplots(figsize=(10, 3.6))
+    extra = extra or [("volscale", "Vol Scaler", lambda v: f"{v:.2f}"),
+                      ("suite_v1", "Suite v1 Exposure", lambda v: f"{v:.0%}"),
+                      ("suite_v2", "Suite v2 Exposure", lambda v: f"{v:.0%}"),
+                      ("live", "Live Rule Exposure", lambda v: f"{v:.0%}")]
+    extra = [e for e in extra if e[0] == "volscale" or (e[0] in E and E[e[0]].notna().any())]
+    fig, ax = plt.subplots(figsize=(10, 0.45 * (len(rows) + len(extra or [])) + 1.2))
     ax.grid(False)
     for i, (k, _) in enumerate(rows):
         for j, v in enumerate(V[k]):
+            if pd.isna(v):
+                ax.text(j + 0.5, i + 0.5, "n/a", ha="center", va="center", fontsize=7.5, color=INK2)
+                continue
             ax.add_patch(mpatches.Rectangle((j + 0.04, i + 0.06), 0.92, 0.88, color=ON if v == 1 else OFF,
                                             alpha=0.85 if v == 1 else 0.75, lw=0))
             ax.text(j + 0.5, i + 0.5, "On" if v == 1 else "Off", ha="center", va="center", fontsize=7.5, color="white")
-    extra = extra or [("volscale", "Vol Scaler", lambda v: f"{v:.2f}"),
-                      ("suite_v1", "Suite v1 Exposure", lambda v: f"{v:.0%}"),
-                      ("live", "Live Rule Exposure", lambda v: f"{v:.0%}")]
     for r, (k, _, fmt) in enumerate(extra, start=len(rows)):
         src = V if k == "volscale" else E
         for j, v in enumerate(src[k]):
             ax.add_patch(mpatches.Rectangle((j + 0.04, r + 0.06), 0.92, 0.88, color="#efefef", lw=0))
-            ax.text(j + 0.5, r + 0.5, fmt(v), ha="center", va="center", fontsize=7.5, color=INK)
+            ax.text(j + 0.5, r + 0.5, fmt(v) if pd.notna(v) else "n/a", ha="center", va="center", fontsize=7.5, color=INK)
     labels = [l for _, l in rows] + [l for _, l, _ in extra]
     ax.set_xlim(0, n); ax.set_ylim(len(labels), 0)
     ax.set_yticks(np.arange(len(labels)) + 0.5, labels)
@@ -389,6 +402,11 @@ def vote_track_record(panel: pd.DataFrame, votes: pd.DataFrame, exposures: pd.Da
         "Low Vol (Scaler = 1)": (votes["volscale"] >= 1).astype(float).where(votes["volscale"].notna()),
         "Suite v1 >= 50%": (exposures["suite_v1"] >= 0.5).astype(float).where(exposures["suite_v1"].notna()),
     }
+    if "suite_v2" in exposures and exposures["suite_v2"].notna().any():
+        tests.update({
+            "Real Rate": votes["real_rate"], "NFCI": votes["nfci"],
+            "Suite v2 >= 50%": (exposures["suite_v2"] >= 0.5).astype(float).where(exposures["suite_v2"].notna()),
+        })
     return track_record(panel["nasdaq100"], tests, start="1986-11")
 
 

@@ -6,12 +6,14 @@ download. Model logic lives in the `insights` package.
 import pandas as pd
 
 from insights.backtest import build_strategy_panel, metrics_table
-from insights.config import ASSET_DIR, COST_PER_TURNOVER, DATA_DIR, MAPPING, OUTPUT_DIR, START_DATE
-from insights.data import build_monthly_panel, load_raw_series, realised_vol_monthly
+from insights.config import (ASSET_DIR, COST_PER_TURNOVER, DATA_DIR, MAPPING, OUTPUT_DIR,
+                             PUBLICATION_DELAY_DAYS, START_DATE)
+from insights.data import apply_publication_delay, build_monthly_panel, load_raw_series, realised_vol_monthly
 from insights import charts, vwra
 from insights.report import build_dashboard_html, latest_signal_row
 from insights.signals import build_paulsen_fci
-from insights.votes import append_shadow_log, compute_votes, shadow_performance, suite_backtest, suite_exposures
+from insights.votes import (append_shadow_log, append_shadow_log_v2, compute_votes, shadow_performance,
+                            suite_backtest, suite_exposures)
 
 
 def main():
@@ -20,7 +22,7 @@ def main():
 
     today = pd.Timestamp.today().normalize()
     series = load_raw_series(MAPPING, START_DATE)
-    raw, last_obs = build_monthly_panel(series, today)
+    raw, last_obs = build_monthly_panel(apply_publication_delay(series, PUBLICATION_DELAY_DAYS), today)
     transformed, flags, count, indicator = build_paulsen_fci(raw)
     panel = build_strategy_panel(transformed, indicator)
     metrics = metrics_table(panel)
@@ -31,6 +33,8 @@ def main():
     exposures = suite_exposures(votes)
     shadow_log = append_shadow_log(DATA_DIR / "shadow_log.csv", votes, exposures, indicator, panel["nasdaq100"], today)
     shadow_perf = shadow_performance(shadow_log, panel["ndx_ret"], panel["cash_ret"])
+    shadow_log_v2 = append_shadow_log_v2(DATA_DIR / "shadow_log_v2.csv", votes, exposures, panel["nasdaq100"], today)
+    shadow_perf_v2 = shadow_performance(shadow_log_v2, panel["ndx_ret"], panel["cash_ret"], keys=("suite_v2",))
     suite_metrics = suite_backtest(exposures, panel["ndx_ret"], panel["cash_ret"], panel["in_sample"], COST_PER_TURNOVER)
     votes.join(exposures).to_csv(DATA_DIR / "votes_and_exposures.csv")
     suite_metrics.to_csv(DATA_DIR / "suite_backtest_metrics.csv")
@@ -64,7 +68,8 @@ def main():
 
     build_dashboard_html(panel, metrics, last_obs, flags,
                          suite=dict(votes=votes, exposures=exposures, log=shadow_log, perf=shadow_perf,
-                                    metrics=suite_metrics, perf_chart=perf_chart))
+                                    metrics=suite_metrics, perf_chart=perf_chart,
+                                    log_v2=shadow_log_v2, perf_v2=shadow_perf_v2))
 
     # Second model: VWRA (global equities), its own page docs/vwra.html. Never blocks the QQQ build.
     vwra.build(transformed, indicator, today)
@@ -76,7 +81,7 @@ def main():
     print(metrics.round(3).to_string())
     last = exposures.dropna().iloc[-1]
     print(f"Suite exposures ({exposures.dropna().index[-1]:%Y-%m}): " + ", ".join(f"{k} {v:.0%}" for k, v in last.items()))
-    print(f"Shadow log: {len(shadow_log)} month(s) logged")
+    print(f"Shadow log: {len(shadow_log)} month(s) logged; suite v2 log: {len(shadow_log_v2)}")
 
 
 if __name__ == "__main__":

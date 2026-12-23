@@ -54,6 +54,18 @@ def ffill_within(s: pd.Series) -> pd.Series:
     return s.ffill().where(s.index <= last)
 
 
+def apply_publication_delay(series: dict, delays: dict) -> dict:
+    """Re-date each observation to the day it was published (e.g. weekly NFCI: Friday + 5 days),
+    so month-end sampling only sees what was public by then."""
+    out = dict(series)
+    for name, days in delays.items():
+        if name in out and days:
+            s = out[name].copy()
+            s.index = s.index + pd.Timedelta(days=days)
+            out[name] = s
+    return out
+
+
 def build_monthly_panel(series: dict, today: pd.Timestamp):
     """series: name -> raw native-frequency Series.
 

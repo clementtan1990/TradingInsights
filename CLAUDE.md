@@ -71,8 +71,8 @@ The keyless download needs `fred.stlouisfed.org` to be reachable (it is allowed 
 the "TradingInsights" cloud environment). Run local builds in a scratch copy. The
 workflow is the only writer of `docs/` on `main`.
 
-`docs/data/shadow_log.csv` (QQQ suite v1) and `docs/data/shadow_log_vwra.csv` (VWRA
-model) are the forward (out-of-sample) records. They are append-only: never edit,
+`docs/data/shadow_log.csv` (QQQ suite v1), `docs/data/shadow_log_v2.csv` (QQQ suite v2) and
+`docs/data/shadow_log_vwra.csv` (VWRA model) are the forward (out-of-sample) records. They are append-only: never edit,
 regenerate or delete them. The build appends one row per new signal month.
 
 The VWRA model reads the MSCI ACWI index and VWRA prices from Yahoo Finance

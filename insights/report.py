@@ -3,6 +3,7 @@ import re
 from datetime import datetime, timezone
 from html import escape
 
+import numpy as np
 import pandas as pd
 
 from .config import COST_PER_TURNOVER, MAPPING, OUTPUT_DIR, RELEASE_LAG_MONTHS
@@ -23,10 +24,14 @@ SERIES_LABELS = {
     "nasdaq100": "Nasdaq 100",
     "tbill_3m": "3m T-Bill",
     "gs10": "10y Treasury (Monthly Avg)",
+    "fed_funds": "Fed Funds Rate (Monthly Avg)",
+    "core_cpi": "Core CPI",
+    "nfci": "Chicago Fed NFCI",
 }
 LOG_HEADERS = {
     "signal_month": "Signal Month", "logged_on": "Logged On", "trend": "Trend", "fci": "FCI", "curve": "Curve",
     "volscale": "Vol Scaler", "live": "Live Rule", "suite_v1": "Suite v1", "suite_v1_core50": "Suite v1 + 50% Core",
+    "real_rate": "Real Rate", "nfci": "NFCI", "suite_v2": "Suite v2",
 }
 _UPPER = {"fci": "FCI", "cpi": "CPI", "m2": "M2", "qqq": "QQQ", "nber": "NBER"}
 _KEEP_LOWER = {"vs", "x"}
@@ -106,17 +111,27 @@ def suite_card(suite: dict) -> str:
     m = ready.index[-1]
     nxt = (m + pd.offsets.MonthBegin(1)).strftime("%b %Y")
 
+    LEVELS = {"real_rate": ("real_rate_level", "{:.2f}%"), "nfci": ("nfci_level", "{:+.2f}"),
+              "curve": ("curve_spread", "{:+.2f}")}
+
     def vote_cell(k):
-        v = V.at[m, k]
+        v = V.at[m, k] if k in V else np.nan
         if pd.isna(v):
             return "<td>n/a</td>"
         if VOTES[k]["kind"] == "scaler":
             return f"<td>{v:.2f} <span class='note'>(Realised Vol {V.at[m, 'realised_vol']:.0%})</span></td>"
-        return f"<td class='{'easy' if v == 1 else 'restrictive'}'>{'On' if v == 1 else 'Off'}</td>"
+        lvl = ""
+        if k in LEVELS and LEVELS[k][0] in V and pd.notna(V.at[m, LEVELS[k][0]]):
+            lvl = f" <span class='note'>({LEVELS[k][1].format(V.at[m, LEVELS[k][0]])})</span>"
+        return f"<td class='{'easy' if v == 1 else 'restrictive'}'>{'On' if v == 1 else 'Off'}{lvl}</td>"
 
-    vote_rows = "".join(f"<tr><td>{escape(meta['label'])}</td><td>{meta['family']}</td>{vote_cell(k)}</tr>" for k, meta in VOTES.items())
-    exp_rows = "".join(f"<tr><td>{escape(SUITE_LABELS[k])}</td><td>{E.at[m, k]:.0%}</td></tr>"
-                       for k in ["live", "suite_v1", "suite_v1_core50", "trend_only"])
+    def used_in(k, meta):
+        return "v2" if meta.get("suite") == "v2" else ("v1, v2" if meta["kind"] == "vote" or k == "volscale" else "")
+
+    vote_rows = "".join(f"<tr><td>{escape(meta['label'])}</td><td>{meta['family']}</td><td>{used_in(k, meta)}</td>{vote_cell(k)}</tr>"
+                        for k, meta in VOTES.items())
+    exp_keys = [k for k in ["live", "suite_v1", "suite_v1_core50", "suite_v2", "trend_only"] if k in E and pd.notna(E.at[m, k])]
+    exp_rows = "".join(f"<tr><td>{escape(SUITE_LABELS[k])}</td><td>{E.at[m, k]:.0%}</td></tr>" for k in exp_keys)
     bt = format_metrics(sm).to_html(border=0)
 
     if log is None or log.empty:
@@ -133,18 +148,35 @@ def suite_card(suite: dict) -> str:
         log_html = (f"<p class='note'>Forward record started {escape(str(log['signal_month'].iloc[0]))}. Rows are appended monthly and never "
                     f"rewritten (<code>data/shadow_log.csv</code>).</p>" + perf_html + tail.rename(columns=LOG_HEADERS).to_html(index=False, border=0))
 
+    log2, perf2 = suite.get("log_v2"), suite.get("perf_v2")
+    if log2 is None or log2.empty:
+        log2_html = "<p class='note'>The suite v2 log starts with the next build.</p>"
+    else:
+        p2 = ""
+        if perf2 is not None and not perf2.empty:
+            p2 = (f"<p class='note'>Since inception ({len(perf2)} month(s)): suite v2 {(1 + perf2['suite_v2']).prod() - 1:.1%}, "
+                  f"buy and hold {(1 + perf2['buy_hold']).prod() - 1:.1%}.</p>")
+        cols = ["signal_month", "logged_on", "trend", "fci", "real_rate", "curve", "nfci", "volscale", "suite_v2"]
+        log2_html = (f"<p class='note'>Forward record started {escape(str(log2['signal_month'].iloc[0]))} "
+                     f"(<code>data/shadow_log_v2.csv</code>, append-only).</p>" + p2
+                     + log2.tail(12)[cols].rename(columns=LOG_HEADERS).to_html(index=False, border=0))
+
     return f"""
 <div class="card">
     <h2>Suite Monitor (Shadow Tracking): Signal {m:%b %Y}, For {nxt}</h2>
-    <p class="note">Suite v1 is <b>not</b> the live rule. It is recorded every month to build out-of-sample evidence.
-    Exposure is the share of QQQ to hold; the rest sits in cash. Rounded to 10% steps.
-    See <code>research/notes/2026-12-16-indicator-suite-batch1.md</code>.</p>
+    <p class="note">Suites v1 and v2 are <b>not</b> the live rule. They are recorded every month to build out-of-sample
+    evidence. Exposure is the share of QQQ to hold; the rest sits in cash.
+    <b>Suite v1</b>: average of trend, FCI and curve, times the vol scaler, in 10% steps.
+    <b>Suite v2</b>: three equal families (price: trend; policy: FCI and real rate; markets: curve and NFCI), times
+    the vol scaler, in steps of a third (0, 33%, 67%, 100%). See <code>research/notes/2026-12-23-stress-candidates.md</code>.</p>
     <h3>Votes</h3>
-    <div class="scroll"><table><tr><th>Indicator</th><th>Family</th><th>Reading</th></tr>{vote_rows}</table></div>
+    <div class="scroll"><table><tr><th>Indicator</th><th>Family</th><th>Used In</th><th>Reading</th></tr>{vote_rows}</table></div>
     <h3>QQQ Exposure</h3>
     <div class="scroll"><table><tr><th>Rule</th><th>Exposure</th></tr>{exp_rows}</table></div>
-    <h3>Shadow Log</h3>
+    <h3>Shadow Log: Suite v1</h3>
     {log_html}
+    <h3>Shadow Log: Suite v2</h3>
+    {log2_html}
     <h3>Backtest Of The Suites (Same Sample As The Metrics Below; In-Sample)</h3>
     {bt}
 </div>"""

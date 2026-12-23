@@ -1,0 +1,4 @@
+,price (trend),"policy (FCI, real rate)","markets (curve, NFCI)"
+price (trend),1.0,0.13,0.23
+"policy (FCI, real rate)",0.13,1.0,0.4
+"markets (curve, NFCI)",0.23,0.4,1.0
