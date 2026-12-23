@@ -177,3 +177,20 @@ a year (1.6 of the 3.6 trades are vol-only, 2.1 come from votes). Because each s
 turns over less of the account than the live rule's all-or-nothing switches. Costs are about 0.04% a
 year on Syfe and 0.07% on FSMOne; even at 0.25% per side (several times real costs) CAGR falls by only
 0.4 points. A slower (3-month) vol window trades less but gives up return and Sharpe: not worth it.
+
+## 7. Execution timing (`execution_lag.py`)
+
+The signal for month t uses only data published by the end of t (release lags: CPI, M2, oil, wages and
+the deficit one month; NFCI five days after each Friday). The backtests trade at the close of t. The
+workflow runs on the 20th of t+1, so in practice trades happen about three weeks later. Daily Nasdaq-100,
+1987-2026, 0.10% costs:
+
+| Rule | Trade at month end (backtest) | ~3rd business day | ~20th (current schedule) |
+|---|---|---|---|
+| Suite v2 | 12.7%, Sharpe 0.70 | 12.5%, 0.68 | 12.0%, 0.64 |
+| Live rule | 11.4%, 0.63 | 11.8%, 0.65 | 11.4%, 0.61 |
+| Trend only | 12.1%, 0.58 | 12.2%, 0.58 | 11.4%, 0.52 |
+
+The three-week delay costs suite v2 about 0.7 points a year and 0.07 of Sharpe. Every input is already
+public a few days after month end, so the workflow can run on the 5th (at least two US business days
+after month end, after FRED posts the monthly averages).
