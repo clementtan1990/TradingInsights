@@ -17,7 +17,7 @@
         th, td { border: 1px solid #ddd; padding: 8px; text-align: right; white-space: nowrap; }
         th:first-child, td:first-child { text-align: left; }
         th { background: #eee; }
-        .signal { color: #b00020; }
+        .signal { color: #b35c00; }
         .restrictive { color: #b00020; }
         .easy { color: #147a00; }
         .scroll { overflow-x: auto; }
@@ -32,31 +32,32 @@
 
 <h1>Financial Conditions Index Dashboard</h1>
 
-<p>Last Updated: 2026-12-23 13:55 UTC</p>
+<p>Last Updated: 2026-12-23 14:32 UTC</p>
 
 <div class="card">
     <h2>Current Regime</h2>
     <div class="grid">
         <div class="metric"><div class="metric-label">Signal Month (Latest Complete)</div><div class="metric-value">Nov 2026</div></div>
-        <div class="metric"><div class="metric-label">FCI 3m Avg</div><div class="metric-value">6.33</div></div>
-        <div class="metric"><div class="metric-label">Previous FCI</div><div class="metric-value">6.33</div></div>
+        <div class="metric"><div class="metric-label">FCI 3m Avg (Previous)</div><div class="metric-value">6.33 <span class="note">(6.33)</span></div></div>
         <div class="metric"><div class="metric-label">Nasdaq vs 10MMA</div><div class="metric-value">Below</div></div>
-        <div class="metric"><div class="metric-label">Model Signal For Dec 2026</div><div class="metric-value signal">Cash / Defensive</div></div>
+        <div class="metric"><div class="metric-label">Live Rule (Suite v2) For Dec 2026</div><div class="metric-value signal">33% QQQ</div></div>
     </div>
+    <p class="note">Votes on: Price 0/1, Policy 1/2, Markets 2/2; Vol Scaler 0.42. The rest of the position sits in the cash account.</p>
 </div>
 
 
 <div class="card">
-    <h2>Suite Monitor (Shadow Tracking): Signal Nov 2026, For Dec 2026</h2>
-    <p class="note">Suite v2 is <b>not</b> the live rule yet. It is recorded every month to build out-of-sample
-    evidence. Exposure is the share of QQQ to hold; the rest sits in cash.
+    <h2>Live Signal (Suite v2): Signal Nov 2026, For Dec 2026</h2>
+    <p class="note">Suite v2 is the <b>live rule</b> (adopted 2026-12-24; it replaced "FCI and trend"). Exposure is
+    the share of QQQ to hold; the rest sits in cash. Each month's row is logged and never rewritten, so the forward
+    record builds out-of-sample evidence.
     <b>Suite v2</b>: three equal families (price: trend; policy: FCI and real rate; markets: curve and NFCI), times
     the vol scaler, in steps of a third (0, 33%, 67%, 100%). See <code>research/notes/2026-12-23-stress-candidates.md</code>.</p>
     <h3>Votes</h3>
-    <div class="scroll"><table><tr><th>Indicator</th><th>Family</th><th>Used In</th><th>Reading</th></tr><tr><td>Nasdaq-100 Above Its 10-Month Average</td><td>Price</td><td>Live Rule, Suite v2</td><td class='restrictive'>Off</td></tr><tr><td>Paulsen FCI (3m Avg) Below 6</td><td>Policy</td><td>Live Rule, Suite v2</td><td class='restrictive'>Off</td></tr><tr><td>Real Policy Rate (Fed Funds - Core CPI) Below 2%</td><td>Policy</td><td>Suite v2</td><td class='easy'>On <span class='note'>(1.01%)</span></td></tr><tr><td>Yield Curve 10y-3m Positive (GS10 - TB3MS)</td><td>Markets</td><td>Suite v2</td><td class='easy'>On <span class='note'>(+0.85)</span></td></tr><tr><td>Chicago Fed NFCI Below 0 (Looser Than Average)</td><td>Markets</td><td>Suite v2</td><td class='easy'>On <span class='note'>(-0.43)</span></td></tr><tr><td>Vol Scaler: Min(1, 20% / Last Month&#x27;s Realised Vol)</td><td>Volatility</td><td>Suite v2</td><td>0.42 <span class='note'>(Realised Vol 47%)</span></td></tr></table></div>
+    <div class="scroll"><table><tr><th>Indicator</th><th>Family</th><th>Reading</th></tr><tr><td>Nasdaq-100 Above Its 10-Month Average</td><td>Price</td><td class='restrictive'>Off</td></tr><tr><td>Paulsen FCI (3m Avg) Below 6</td><td>Policy</td><td class='restrictive'>Off</td></tr><tr><td>Real Policy Rate (Fed Funds - Core CPI) Below 2%</td><td>Policy</td><td class='easy'>On <span class='note'>(1.01%)</span></td></tr><tr><td>Yield Curve 10y-3m Positive (GS10 - TB3MS)</td><td>Markets</td><td class='easy'>On <span class='note'>(+0.85)</span></td></tr><tr><td>Chicago Fed NFCI Below 0 (Looser Than Average)</td><td>Markets</td><td class='easy'>On <span class='note'>(-0.43)</span></td></tr><tr><td>Vol Scaler: Min(1, 20% / Last Month&#x27;s Realised Vol)</td><td>Volatility</td><td>0.42 <span class='note'>(Realised Vol 47%)</span></td></tr></table></div>
     <h3>QQQ Exposure</h3>
-    <div class="scroll"><table><tr><th>Rule</th><th>Exposure</th></tr><tr><td>Live Rule: FCI AND Trend</td><td>0%</td></tr><tr><td>Suite v2 (Shadow): Families (Trend | FCI, Real Rate | Curve, NFCI) x Vol Scaler</td><td>33%</td></tr><tr><td>Trend Only</td><td>0%</td></tr><tr><td>Buy &amp; Hold</td><td>100%</td></tr></table></div>
-    <h3>Shadow Log: Suite v2</h3>
+    <div class="scroll"><table><tr><th>Rule</th><th>Exposure</th></tr><tr><td>Suite v2 (Live): Families (Trend | FCI, Real Rate | Curve, NFCI) x Vol Scaler</td><td>33%</td></tr><tr><td>Trend Only</td><td>0%</td></tr><tr><td>Buy &amp; Hold</td><td>100%</td></tr></table></div>
+    <h3>Forward Record: Suite v2</h3>
     <p class='note'>Forward record started 2026-11 (<code>data/shadow_log_v2.csv</code>, append-only).</p><p class='note'>No completed month since inception yet.</p><table class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -111,7 +112,8 @@
 <div class="card">
     <h2>Last 3 Years</h2>
     <img src="assets/recent.png" alt="Nasdaq 100, 10-month average and FCI, last 3 years">
-    <p class="note">Shaded months are when the live rule (FCI and trend both on) said hold cash.</p>
+    <p class="note">Shading shows months when the live rule (suite v2) held less than 100% QQQ: light at 67%,
+    darker at 33%, darkest at 0%.</p>
 </div>
 
 <div class="card">
@@ -132,7 +134,7 @@
     <h2>Strategy Equity Curve</h2>
     <img src="assets/strategy_equity_curve.png" alt="Growth of $1 by strategy and relative to buy and hold">
     <p class="note">All of this is in-sample: the rules were chosen with this history in view. The forward
-    (out-of-sample) record is the shadow log above.</p>
+    (out-of-sample) record of the live rule is in the Live Signal card above.</p>
 </div>
 
 <div class="card">
@@ -169,18 +171,7 @@
   </thead>
   <tbody>
     <tr>
-      <th>Live Rule (FCI And Trend)</th>
-      <td>481</td>
-      <td>11.4%</td>
-      <td>13.8%</td>
-      <td>0.63</td>
-      <td>-25.4%</td>
-      <td>57.6%</td>
-      <td>70</td>
-      <td>7346.0%</td>
-    </tr>
-    <tr>
-      <th>Suite v2 (Shadow)</th>
+      <th>Suite v2 (Live)</th>
       <td>481</td>
       <td>12.5%</td>
       <td>14.2%</td>
@@ -229,18 +220,7 @@
   </thead>
   <tbody>
     <tr>
-      <th>Live Rule (FCI And Trend)</th>
-      <td>218</td>
-      <td>12.8%</td>
-      <td>15.7%</td>
-      <td>0.55</td>
-      <td>-24.3%</td>
-      <td>50.5%</td>
-      <td>30</td>
-      <td>784.7%</td>
-    </tr>
-    <tr>
-      <th>Suite v2 (Shadow)</th>
+      <th>Suite v2 (Live)</th>
       <td>218</td>
       <td>12.8%</td>
       <td>15.2%</td>
@@ -289,18 +269,7 @@
   </thead>
   <tbody>
     <tr>
-      <th>Live Rule (FCI And Trend)</th>
-      <td>263</td>
-      <td>10.2%</td>
-      <td>12.1%</td>
-      <td>0.72</td>
-      <td>-25.4%</td>
-      <td>63.5%</td>
-      <td>40</td>
-      <td>741.7%</td>
-    </tr>
-    <tr>
-      <th>Suite v2 (Shadow)</th>
+      <th>Suite v2 (Live)</th>
       <td>263</td>
       <td>12.3%</td>
       <td>13.4%</td>
