@@ -89,3 +89,39 @@ Conclusion: like valuation, the MSM sets long-run return expectations rather tha
 long-horizon context panel (with the valuation trio, backlog #25), not in the suite. Today it is a
 contrarian positive: low confidence relative to unemployment has historically preceded above-average
 3-year returns.
+
+## 4. One combined suite, 25% steps, and the MSM as a core-size dial (`combined_sizing.py`, `robustness.py`)
+
+Owner request: combine suite v1 and v2 logic, try 25% steps, and test the MSM for position sizing.
+
+**Combined suite.** Suite v2 already contains v1's votes (trend, FCI, curve) plus the real rate and NFCI.
+Three ways of combining were tested: v2 (equal weights), the average of the v1 and v2 exposures, and
+"families" (1/3 trend, 1/3 policy = FCI and real rate, 1/3 markets = curve and NFCI). Averaged over five
+step sizes, Sharpe 1972-86 / 1987-2004 / 2005-26: v1 0.31 / 0.58 / 0.80, v2 0.36 / 0.60 / 0.83,
+families 0.37 / 0.57 / 0.80. v2 and families are equivalent within noise; both beat v1 in 1972-86.
+
+**Step size (Sharpe / worst drawdown):**
+
+| Suite | 10% | 20% | 25% | 33% | 50% |
+|---|---|---|---|---|---|
+| v2, 1987-2004 | 0.62 / -29% | 0.59 / -30% | 0.54 / -36% | 0.64 / -20% | 0.61 / -31% |
+| families, 1972-86 | 0.39 / -15% | 0.35 / -15% | 0.43 / -15% | 0.38 / -17% | 0.30 / -18% |
+
+Rounding moves single cells by up to ±0.05 Sharpe with no consistent direction: an artefact of where the
+steps fall, not a real effect. 25% steps cut position changes from about 5-7 to about 4 a year.
+Do not pick a suite on its best-rounded cell.
+
+**MSM as the core dial** (exposure = core + (1 - core) x suite, families suite, 25% steps). Core 50% when
+the MSM is in its real-time bottom 40%, 25% in the middle, 0% in the top quintile; compared with a fixed
+core of the same average size:
+
+| Period | Avg core | No core | Fixed core | MSM core | P(MSM core better) |
+|---|---|---|---|---|---|
+| 1972-86 | 48% | 12.5%, 0.43, -15% | 9.7%, 0.17, -31% | 11.4%, 0.27, -31% | 0.99 |
+| 1987-2004 | 24% | 12.9%, 0.61, -22% | 12.6%, 0.54, -44% | 14.0%, 0.62, -31% | 0.90 |
+| 2005-26 | 31% | 11.7%, 0.80, -27% | 12.3%, 0.77, -34% | 12.3%, 0.77, -36% | 0.59 |
+
+(CAGR, Sharpe, worst drawdown.) The MSM core averaged 9% in 1995-99 and 2015-19 (high confidence) and
+about 50% in the 1970s and 2010-14. For an owner who wants a permanent core, sizing it with the MSM beats
+a fixed core of the same size in two of three periods and ties in the third. Any core still lowers Sharpe
+against no core: it buys staying invested, not risk-adjusted return. Today: MSM 23rd percentile → 50% core.
