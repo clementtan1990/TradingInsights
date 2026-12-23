@@ -1,0 +1,103 @@
+=== Main Street Meter (off when real-time pct >= th) (default 0.8) ===
+AUC 12m DD>=20%: {'NDX': 0.64, 'COMP': 0.58}
+time off: 15%  corr with votes: {'trend': -0.1, 'fci': -0.0}
+coverage:
+            depth  warned
+peak                     
+1973-01-11  -0.60   False
+1978-09-13  -0.20   False
+1980-02-08  -0.25   False
+1981-05-29  -0.29   False
+1983-06-24  -0.32   False
+1987-08-26  -0.36   False
+1989-10-09  -0.33   False
+1998-07-20  -0.30    True
+2000-03-10  -0.78    True
+2007-10-31  -0.56   False
+2018-08-29  -0.24    True
+2020-02-19  -0.30    True
+2021-11-19  -0.36   False
+2024-12-16  -0.24   False
+standalone & with trend by period:
+                                         cagr    vol  sharpe  maxdd  exposure  switches  months
+COMP 1972-86 (unseen) buy&hold          0.077  0.190   0.068 -0.584     1.000       0.0   180.0
+                      trend             0.121  0.136   0.325 -0.225     0.639      21.0   180.0
+                      cand              0.077  0.190   0.068 -0.584     1.000       0.0   180.0
+                      mean(trend,cand)  0.101  0.151   0.188 -0.318     0.819      21.0   180.0
+                      trend AND cand    0.121  0.136   0.325 -0.225     0.639      21.0   180.0
+NDX 1987-2004         buy&hold          0.145  0.286   0.461 -0.811     1.000       0.0   216.0
+                      trend             0.153  0.207   0.576 -0.294     0.704      27.0   216.0
+                      cand              0.106  0.212   0.370 -0.551     0.755       4.0   216.0
+                      mean(trend,cand)  0.136  0.178   0.557 -0.320     0.729      31.0   216.0
+                      trend AND cand    0.085  0.140   0.330 -0.294     0.500      23.0   216.0
+NDX 2005-26           buy&hold          0.138  0.184   0.701 -0.501     1.000       0.0   262.0
+                      trend             0.096  0.136   0.610 -0.254     0.779      40.0   262.0
+                      cand              0.106  0.171   0.571 -0.501     0.832      10.0   262.0
+                      mean(trend,cand)  0.103  0.140   0.644 -0.382     0.805      47.0   262.0
+                      trend AND cand    0.079  0.126   0.529 -0.254     0.637      42.0   262.0
+composite (NDX 1987+):
+                       cagr    vol  sharpe  maxdd  exposure  switches  months
+trend                 0.121  0.172   0.578 -0.294     0.745      67.0   478.0
+live: FCI AND trend   0.114  0.139   0.632 -0.254     0.577      70.0   478.0
+mean(FCI,trend)       0.136  0.163   0.678 -0.456     0.754      88.0   478.0
+mean(FCI,trend,cand)  0.128  0.160   0.645 -0.444     0.768      99.0   478.0
+neighbourhood dSharpe vs trend (mean with trend):
+       d_COMP_1972-86  d_NDX_1987-2004  d_NDX_2005-26  dSharpe_all
+param                                                             
+0.7            -0.137           -0.054         -0.010       -0.067
+0.8            -0.137           -0.019          0.034       -0.041
+0.9            -0.137            0.014          0.087       -0.012
+bootstrap: {'vs 2-vote (NDX)': {'point': np.float64(-0.033), 'ci90': (np.float64(-0.09), np.float64(0.032)), 'p_better': 0.23}, 'vs trend (COMP 72-26)': {'point': np.float64(-0.026), 'ci90': (np.float64(-0.153), np.float64(0.08)), 'p_better': 0.36}, 'p_better': 0.36}
+checks: {'predictive (AUC>=0.55 on both)': True, 'helps unseen 1972-86': False, 'helps both NDX sub-periods': False, 'plateau (>=2/3 of grid improves)': False, 'bootstrap P(better)>=0.8': False, 'adds to FCI+trend composite': False}
+
+=== Main Street Meter trend (on when above n-m avg) (default 12) ===
+AUC 12m DD>=20%: {'NDX': 0.52, 'COMP': 0.52}
+time off: 40%  corr with votes: {'trend': 0.23, 'fci': -0.03}
+coverage:
+            depth  warned
+peak                     
+1973-01-11  -0.60    True
+1978-09-13  -0.20   False
+1980-02-08  -0.25    True
+1981-05-29  -0.29   False
+1983-06-24  -0.32   False
+1987-08-26  -0.36   False
+1989-10-09  -0.33    True
+1998-07-20  -0.30    True
+2000-03-10  -0.78   False
+2007-10-31  -0.56    True
+2018-08-29  -0.24   False
+2020-02-19  -0.30   False
+2021-11-19  -0.36   False
+2024-12-16  -0.24    True
+standalone & with trend by period:
+                                         cagr    vol  sharpe  maxdd  exposure  switches  months
+COMP 1972-86 (unseen) buy&hold          0.077  0.190   0.068 -0.584     1.000       0.0   180.0
+                      trend             0.121  0.136   0.325 -0.225     0.639      21.0   180.0
+                      cand              0.085  0.120   0.076 -0.279     0.556      24.0   180.0
+                      mean(trend,cand)  0.105  0.115   0.232 -0.184     0.597      44.0   180.0
+                      trend AND cand    0.094  0.100   0.157 -0.177     0.406      27.0   180.0
+NDX 1987-2004         buy&hold          0.145  0.286   0.461 -0.811     1.000       0.0   216.0
+                      trend             0.153  0.207   0.576 -0.294     0.704      27.0   216.0
+                      cand              0.145  0.206   0.543 -0.419     0.597      30.0   216.0
+                      mean(trend,cand)  0.153  0.192   0.603 -0.341     0.650      52.0   216.0
+                      trend AND cand    0.112  0.178   0.433 -0.285     0.486      40.0   216.0
+NDX 2005-26           buy&hold          0.141  0.181   0.726 -0.501     1.000       0.0   251.0
+                      trend             0.104  0.134   0.682 -0.254     0.773      38.0   251.0
+                      cand              0.080  0.135   0.514 -0.295     0.637      45.0   251.0
+                      mean(trend,cand)  0.094  0.121   0.666 -0.193     0.705      65.0   251.0
+                      trend AND cand    0.055  0.108   0.393 -0.185     0.522      49.0   251.0
+composite (NDX 1987+):
+                       cagr    vol  sharpe  maxdd  exposure  switches  months
+trend                 0.127  0.171   0.607 -0.294     0.741      65.0   467.0
+live: FCI AND trend   0.116  0.139   0.640 -0.254     0.580      67.0   467.0
+mean(FCI,trend)       0.137  0.163   0.687 -0.456     0.755      85.0   467.0
+mean(FCI,trend,cand)  0.131  0.151   0.691 -0.403     0.709     136.0   467.0
+neighbourhood dSharpe vs trend (mean with trend):
+       d_COMP_1972-86  d_NDX_1987-2004  d_NDX_2005-26  dSharpe_all
+param                                                             
+6              -0.145           -0.033          0.030       -0.049
+12             -0.093            0.027         -0.015       -0.027
+18             -0.248            0.033         -0.011       -0.075
+bootstrap: {'vs 2-vote (NDX)': {'point': np.float64(0.004), 'ci90': (np.float64(-0.048), np.float64(0.095)), 'p_better': 0.72}, 'vs trend (COMP 72-26)': {'point': np.float64(-0.047), 'ci90': (np.float64(-0.11), np.float64(0.037)), 'p_better': 0.22}, 'p_better': 0.22}
+checks: {'predictive (AUC>=0.55 on both)': False, 'helps unseen 1972-86': False, 'helps both NDX sub-periods': False, 'plateau (>=2/3 of grid improves)': False, 'bootstrap P(better)>=0.8': False, 'adds to FCI+trend composite': True}

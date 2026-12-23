@@ -93,3 +93,13 @@ Note: [stress-candidates](notes/2026-12-23-stress-candidates.md)
 
 Note: [graduated-rules](notes/2026-12-23-graduated-rules.md)
 
+## Look-back and Main Street Meter (2026-12-24)
+
+| Candidate | Result | Verdict |
+|---|---|---|
+| FCI look-back (6/12/18m) in live rule, suite v1, suite v2 | helps 1987-2004 only; hurts 1972-86 and 2005-26 in every rule | reject |
+| Main Street Meter, off in real-time top quintile | AUC 0.64 / 0.58; 1 of 6 checks; cuts suite v2 Sharpe in all periods | reject as overlay; long-horizon context |
+| Main Street Meter trend (12m) | 1 of 6 checks | reject |
+
+Note: [attribution-and-main-street-meter](notes/2026-12-24-attribution-and-main-street-meter.md)
+
