@@ -84,3 +84,12 @@ No candidate reached the adopt bar of at least 5 of 6 checks.
 
 Note: [stress-candidates](notes/2026-12-23-stress-candidates.md)
 
+## Graduated trend + FCI rules (2026-12-23)
+
+| Rule | 72-86 / 87-04 / 05-26 Sharpe | Worst DD (87-26) | Verdict |
+|---|---|---|---|
+| A: trend off -50%, FCI also off -50% (look-back 1/6/12/18m) | 0.19-0.24 / 0.56-0.62 / 0.70-0.75 | -38% to -55% | reject |
+| B: 0% only when both off (look-back 1/6/12/18m) | 0.06-0.14 / 0.48-0.62 / 0.72-0.79 | -50% to -76% | reject |
+
+Note: [graduated-rules](notes/2026-12-23-graduated-rules.md)
+
