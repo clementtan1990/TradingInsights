@@ -78,6 +78,34 @@ def test_real_wage_component_uses_deflated_wage():
     assert flags["real_wage_lower"].dropna().eq(1).all()
 
 
+def test_all_private_wage_preferred_where_available():
+    raw = synthetic_raw()
+    raw["cpi"] = 200 * 1.002 ** np.arange(len(raw))
+    raw["wage_nominal"] = 20 * 1.01 ** np.arange(len(raw))  # production wages: real rising
+    allw = 25 * 0.99 ** np.arange(len(raw))  # all private: real falling
+    raw["wage_all"] = pd.Series(allw, index=raw.index).where(raw.index >= raw.index[30])
+    _, flags, _, _ = build_paulsen_fci(raw)
+    rw = flags["real_wage_lower"]
+    # the all-private series needs 12 months (+1 release lag) before it takes over
+    assert rw[: raw.index[42]].dropna().eq(0).all()
+    assert rw[raw.index[43]:].eq(1).all()
+
+
+def test_pre_history_proxies_fill_only_where_primary_missing():
+    raw = synthetic_raw()
+    raw["1y_trsy"] = 2 + np.arange(len(raw)) * 0.05  # always rising
+    raw["fed_deficit_nipa"] = -1000 + np.arange(len(raw)) * 10.0  # deficit always shrinking
+    raw.loc[: raw.index[29], ["2y_trsy", "fed_deficit"]] = np.nan
+    _, flags, _, _ = build_paulsen_fci(raw)
+    early = raw.index[20]  # after the 4-month NIPA release lag and 12-month change
+    assert flags.loc[early, "2y_yield_higher"] == 1
+    assert flags.loc[early, "fiscal_juice_smaller"] == 1
+    # once the primary 2y has 12 months of history it decides, not the proxy
+    late = raw.index[45]
+    expected = float(raw["2y_trsy"].diff(12)[late] > 0)
+    assert flags.loc[late, "2y_yield_higher"] == expected
+
+
 # ---------- backtest ----------
 
 def test_position_is_signal_shifted_one_month():

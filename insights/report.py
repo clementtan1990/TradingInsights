@@ -15,7 +15,10 @@ SERIES_LABELS = {
     "real_m2": "Real M2",
     "oil": "Oil (WTI)",
     "cpi": "CPI",
-    "wage_nominal": "Hourly Wage (Nominal)",
+    "wage_nominal": "Hourly Wage, Production Workers",
+    "wage_all": "Hourly Wage, All Private",
+    "1y_trsy": "1y Treasury Yield (Pre-1976 Proxy)",
+    "fed_deficit_nipa": "Federal Deficit, NIPA (Pre-1981 Proxy)",
     "recessions": "NBER Recessions",
     "nasdaq100": "Nasdaq 100",
     "tbill_3m": "3m T-Bill",
@@ -227,6 +230,15 @@ def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: p
     <h2>Last 3 Years</h2>
     <img src="assets/recent.png" alt="Nasdaq 100, 10-month average and FCI, last 3 years">
     <p class="note">Shaded months are when the live rule (FCI and trend both on) said hold cash.</p>
+</div>
+
+<div class="card">
+    <h2>FCI Since 1970</h2>
+    <img src="assets/fci_history.png" alt="FCI since 1970 with recessions">
+    <p class="note">Built as in Paulsen's September 2026 article: a count of eight components that are
+    restrictive versus 12 months earlier, averaged over 3 months. Each input is delayed until it would have
+    been published, so readings arrive about a month later than in his charts. Before 1976 the 1-year yield
+    stands in for the 2-year, and before 1981 the national-accounts deficit for the Treasury one.</p>
 </div>
 
 <div class="card">

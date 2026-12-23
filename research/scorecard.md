@@ -60,3 +60,10 @@ within 3 months after it.
 neutral in that period (Sharpe 0.326 vs 0.325). See the note.
 
 No candidate reached the adopt bar of at least 5 of 6 checks.
+
+## FCI methodology match (2026-12-23)
+
+| Candidate | AUC NDX / COMP | dSharpe 72-86 / 87-04 / 05-26 (mean with trend) | Plateau | Boot P | Checks | Verdict | Note |
+|---|---|---|---|---|---|---|---|
+| Paulsen FCI, 1970 method (< 6) | 0.51 / 0.55 | -0.03 / -0.01 / +0.22 | 2/3 | 0.84 | 2 of 6 | adopt as method; as live-rule veto: 72-86 Sharpe 0.49 vs trend 0.33 | [note](notes/2026-12-23-fci-methodology-match.md) |
+

@@ -1,0 +1,2 @@
+candidate,default,AUC NDX,AUC COMP,episodes warned,time off,dSharpe COMP 1972-86,dSharpe NDX 1987-2004,dSharpe NDX 2005-26,dMaxDD NDX 87-26,dSharpe vs 2-vote,plateau,P(better) boot,passes,of
+"Paulsen FCI, 1970 method (< threshold)",6,0.51,0.55,0.5,0.2655538694992413,-0.03481582148479545,-0.006582846770842643,0.21850305603341602,-0.07034107361761333,-0.007458066490501514,1.0,0.84,2,6

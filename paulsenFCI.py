@@ -48,6 +48,7 @@ def main():
     R = charts.strategy_returns(panel, exposures)
     charts.plot_recent(panel)
     charts.plot_fci_vs_nasdaq(panel)
+    charts.plot_fci_history(indicator, raw["recessions"])
     charts.plot_equity(R)
     charts.plot_drawdown(R)
     charts.plot_exposure_history(exposures)

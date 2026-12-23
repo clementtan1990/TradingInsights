@@ -15,7 +15,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from .backtest import run_overlay  # noqa: E402
-from .config import ASSET_DIR, COST_PER_TURNOVER, FCI_UPPER  # noqa: E402
+from .config import ASSET_DIR, COST_PER_TURNOVER, FCI_LOWER, FCI_UPPER  # noqa: E402
 
 # Validated categorical slots (blue, orange, aqua, violet) plus a neutral grey for buy & hold.
 COLORS = {
@@ -194,6 +194,28 @@ def plot_fci_vs_nasdaq(panel: pd.DataFrame):
     a2.legend(handles=h + [cash, rec], loc="upper left", fontsize=9)
     _years(a2)
     _save(fig, "fci_vs_nasdaq.png")
+
+
+# ---------------------------------------------------------------- 2b. FCI history since 1970 (Paulsen's chart 2)
+def plot_fci_history(fci: pd.Series, recessions: pd.Series, lower=FCI_LOWER, upper=FCI_UPPER,
+                     fname="fci_history.png"):
+    """The FCI from 1970 with recessions and the quartile lines, laid out like Paulsen's own chart."""
+    f = fci.dropna().loc["1970":]
+    fig, ax = plt.subplots(figsize=(10, 4.2))
+    rec = _shade(ax, recessions.reindex(f.index) == 1, REC_SHADE, 0.35, "NBER Recession")
+    ax.plot(f.index, f, color=COLORS["live"], lw=1.4, label="FCI, 3-Month Average")
+    ax.axhline(upper, color=INK2, lw=1.1, ls="--", label=f"Restrictive ({upper}+)")
+    ax.axhline(lower, color=INK2, lw=1.1, ls=":", label=f"Easy ({lower} Or Less)")
+    ax.scatter([f.index[-1]], [f.iloc[-1]], s=30, color=COLORS["live"], zorder=5)
+    ax.annotate(f"{f.iloc[-1]:.2f}", (f.index[-1], f.iloc[-1]), xytext=(5, 6), textcoords="offset points",
+                fontsize=10, color=INK)
+    ax.set_ylim(-0.3, 8.6)
+    ax.set_ylabel("Restrictive Components (0-8)")
+    ax.set_title(f"Financial Conditions Index Since {f.index[0]:%Y}")
+    h, _ = ax.get_legend_handles_labels()
+    ax.legend(handles=h + [rec], loc="upper center", fontsize=9, ncol=4, bbox_to_anchor=(0.5, -0.08), frameon=False)
+    _years(ax)
+    _save(fig, fname)
 
 
 # ---------------------------------------------------------------- 3. equity + relative

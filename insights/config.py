@@ -1,7 +1,7 @@
 """All model configuration in one place."""
 from pathlib import Path
 
-START_DATE = "1980-01-01"
+START_DATE = "1967-01-01"  # FCI from 1970, as in Paulsen's charts
 
 OUTPUT_DIR = Path("docs")
 ASSET_DIR = OUTPUT_DIR / "assets"
@@ -26,7 +26,11 @@ MAPPING = {
     # Macro pressure variables
     "oil": "WTISPLC",
     "cpi": "CPIAUCSL",
-    "wage_nominal": "AHETPI",  # nominal $/hr; deflated by CPI in signals.py
+    "wage_nominal": "AHETPI",  # nominal $/hr, production workers; deflated by CPI in signals.py
+    "wage_all": "CES0500000003",  # nominal $/hr, all private employees (from 2006); preferred where available
+    # Proxies used only before the primary series exist (FCI history 1970-1982)
+    "1y_trsy": "DGS1",  # stands in for the 2y yield before June 1976
+    "fed_deficit_nipa": "FGDEF",  # NIPA federal net lending, quarterly SAAR; before the Treasury series (1980)
     # Charting / backtest
     "recessions": "USREC",
     "nasdaq100": "NASDAQ100",
@@ -54,6 +58,9 @@ RELEASE_LAG_MONTHS = {
     "oil": 1,
     "cpi": 1,
     "wage_nominal": 1,
+    "wage_all": 1,
+    "1y_trsy": 0,
+    "fed_deficit_nipa": 4,  # quarter dated at its first month; advance estimate ~1 month after quarter end
     "nasdaq100": 0,
 }
 
