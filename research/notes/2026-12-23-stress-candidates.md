@@ -105,3 +105,17 @@ valuation trio (backlog #25) against this suite rather than suite v1.
 Current reading (November data): FCI off, trend off, curve on, real rate on (1.0%), NFCI on (-0.43),
 EBP on (-0.07). Suite v2 = 3/5 x 0.42 = about 30%, against 10% for suite v1. Credit and real rates are
 not confirming stress, which fits the tightening-type episode the FCI describes.
+
+## Addendum: suite v1 vs suite v2 side by side (`compare_v1_v2.py`)
+
+| NDX 1987-2026 | CAGR | Vol | Sharpe | Worst DD | Avg exposure | Changes |
+|---|---|---|---|---|---|---|
+| Buy and hold | 14.1% | 23.5% | 0.56 | -81% | 100% | 0 |
+| Live rule | 11.4% | 13.9% | 0.63 | -25% | 58% | 70 |
+| Suite v1 | 12.7% | 14.5% | 0.69 | -33% | 71% | 238 |
+| Suite v2 | 12.6% | 13.5% | 0.73 | -30% | 69% | 239 |
+
+Suite v2 loses less than suite v1 in 10 of 14 crashes since 1972 (biggest gains 1973, 1981, 1987, 1989);
+it loses more in 2018 and 2022, when credit and real rates stayed calm while rates rose.
+Calendar years 2015-2026: v2 is ahead of v1 in 9 of 12. Both trail buy-and-hold in strong years
+(2019, 2020, 2023, 2024). Both changed position about 6 times a year.
