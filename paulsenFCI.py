@@ -9,7 +9,7 @@ from insights.backtest import build_strategy_panel, metrics_table
 from insights.config import (ASSET_DIR, COST_PER_TURNOVER, DATA_DIR, MAPPING, OUTPUT_DIR,
                              PUBLICATION_DELAY_DAYS, START_DATE)
 from insights.data import apply_publication_delay, build_monthly_panel, load_raw_series, realised_vol_monthly
-from insights import charts, vwra
+from insights import charts
 from insights.report import build_dashboard_html, latest_signal_row
 from insights.signals import build_paulsen_fci
 from insights.votes import (append_shadow_log, append_shadow_log_v2, compute_votes, shadow_performance,
@@ -71,8 +71,6 @@ def main():
                                     metrics=suite_metrics, perf_chart=perf_chart,
                                     log_v2=shadow_log_v2, perf_v2=shadow_perf_v2))
 
-    # Second model: VWRA (global equities), its own page docs/vwra.html. Never blocks the QQQ build.
-    vwra.build(transformed, indicator, today)
 
     latest = latest_signal_row(panel)
     print("\nDashboard generated successfully.")

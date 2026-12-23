@@ -48,7 +48,7 @@ def title_case(text: str) -> str:
     return re.sub(r"(?<![\w'/])[a-z][a-z']*(?![\w/])", fix, text)
 
 
-PAGES = [("index.html", "QQQ: FCI And Suite"), ("vwra.html", "VWRA: Global Trend")]
+PAGES = [("index.html", "QQQ: FCI And Suite")]
 _CSS = """
         body { font-family: Arial, sans-serif; margin: 32px; background: #f7f7f7; color: #222; }
         h1, h2 { margin-bottom: 8px; }
@@ -79,6 +79,8 @@ def page_css(risk_on: bool) -> str:
 
 
 def nav(active: str) -> str:
+    if len(PAGES) < 2:
+        return ""
     links = "".join(f'<a href="{h}" class="{"active" if h == active else ""}">{escape(t)}</a>' for h, t in PAGES)
     return f'<div class="nav">{links}</div>'
 

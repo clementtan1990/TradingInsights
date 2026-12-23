@@ -10,6 +10,12 @@ Template:
 
 ```
 
+
+## 2026-12-24: Scope: Nasdaq only
+- Owner decision: the account trades the Nasdaq-100 (QQQ) only. The VWRA model and page are dropped
+  (never published; research notes kept). Position sizing of a core (e.g. by the Main Street Meter) is
+  deferred until conviction is higher.
+- Suite v2 (three families in thirds, with the vol scaler) is built for shadow tracking.
 ## 2026-12-23: Research view: stress indicators and FCI method
 - FCI rebuilt to Paulsen's published method (`research/notes/2026-12-23-fci-methodology-match.md`):
   November reads 6.33 (was 6.00), still restrictive. From 1970, the live rule (FCI AND trend) beat

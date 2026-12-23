@@ -160,3 +160,20 @@ append-only `docs/data/shadow_log_v2.csv`, separate from the v1 log), FEDFUNDS /
 `insights/config.py`, NFCI re-dated to its publication day (+5 days), Suite Monitor card, heatmap,
 exposure history, drawdown and track-record charts. Backtest 1987-2026: CAGR 12.5%, Sharpe 0.69, worst
 drawdown -27%, about 3.6 changes a year.
+
+## 6. Trading frequency and costs of suite v2 (`trading_costs.py`)
+
+NDX 1987-2026, account USD 31.6k (50 QQQ):
+
+| Rule | Trades a year | Turnover a year | CAGR gross / at 0.25% per side | Sharpe | Worst DD | Syfe / FSMOne cost a year |
+|---|---|---|---|---|---|---|
+| Suite v2 without vol scaler | 2.2 | 0.80 | 13.3% / 13.1% | 0.61 | -58% | USD 8 / 13 |
+| **Suite v2 (built: 1-month vol scaler)** | **3.6** | **1.36** | **12.7% / 12.3%** | **0.70** | **-27%** | **USD 13 / 22** |
+| Suite v2, 3-month vol scaler | 2.7 | 1.00 | 11.8% / 11.5% | 0.65 | -26% | USD 9 / 17 |
+| Live rule | 1.8 | 1.75 | 11.6% / 11.1% | 0.64 | -25% | USD 17 / 18 |
+
+Turnover = sum of position changes (1.0 = one full switch in or out). The vol scaler adds about 1.4 trades
+a year (1.6 of the 3.6 trades are vol-only, 2.1 come from votes). Because each step is a third, suite v2
+turns over less of the account than the live rule's all-or-nothing switches. Costs are about 0.04% a
+year on Syfe and 0.07% on FSMOne; even at 0.25% per side (several times real costs) CAGR falls by only
+0.4 points. A slower (3-month) vol window trades less but gives up return and Sharpe: not worth it.
