@@ -6,6 +6,7 @@ Rules:
 """
 import io
 import os
+import time
 import urllib.request
 
 import numpy as np
@@ -27,10 +28,21 @@ def _fetch_fredgraph(code: str, start: str) -> pd.Series:
     return df.iloc[:, 0]
 
 
-def fetch_series(code: str, start: str) -> pd.Series:
+def fetch_series(code: str, start: str, attempts: int = 4, wait: float = 10.0, sleep=time.sleep) -> pd.Series:
+    """Download one series. FRED sometimes returns temporary errors (502 / 503), so each source is
+    retried with growing waits, and the keyless CSV is tried if the API keeps failing."""
     api_key = os.getenv("FRED_API_KEY")
-    s = _fetch_fredapi(code, start, api_key) if api_key else _fetch_fredgraph(code, start)
-    return pd.to_numeric(s, errors="coerce").dropna()
+    sources = ([lambda: _fetch_fredapi(code, start, api_key)] if api_key else []) + [lambda: _fetch_fredgraph(code, start)]
+    last = None
+    for fetch in sources:
+        for i in range(attempts):
+            try:
+                return pd.to_numeric(fetch(), errors="coerce").dropna()
+            except Exception as e:  # network errors, HTTP 5xx, fredapi's ValueError
+                last = e
+                if i < attempts - 1:
+                    sleep(wait * (i + 1))
+    raise RuntimeError(f"FRED download failed for {code}") from last
 
 
 def to_month_end(s: pd.Series, today: pd.Timestamp) -> pd.Series:

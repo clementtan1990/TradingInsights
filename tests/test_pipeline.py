@@ -186,3 +186,24 @@ def test_charts_render_on_synthetic_data(tmp_path, monkeypatch):
     assert charts.plot_shadow_performance(perf) and not charts.plot_shadow_performance(perf.iloc[:1])
     assert {"recent.png", "fci_vs_nasdaq.png", "strategy_equity_curve.png", "drawdown.png", "exposure_history.png",
             "vote_heatmap.png", "vote_track_record.png", "shadow_performance.png"} <= {p.name for p in tmp_path.iterdir()}
+
+
+def test_fetch_series_retries_then_falls_back(monkeypatch):
+    from insights import data
+    calls = {"api": 0, "csv": 0}
+
+    def api(code, start, key):
+        calls["api"] += 1
+        raise ValueError(None)
+
+    def csv(code, start):
+        calls["csv"] += 1
+        if calls["csv"] < 2:
+            raise OSError("502")
+        return pd.Series([1.0, 2.0], index=pd.to_datetime(["2020-01-01", "2020-02-01"]))
+
+    monkeypatch.setenv("FRED_API_KEY", "dummy")
+    monkeypatch.setattr(data, "_fetch_fredapi", api)
+    monkeypatch.setattr(data, "_fetch_fredgraph", csv)
+    s = data.fetch_series("X", "2020-01-01", attempts=3, sleep=lambda t: None)
+    assert calls == {"api": 3, "csv": 2} and s.tolist() == [1.0, 2.0]
