@@ -61,7 +61,9 @@ def main():
     charts.plot_vote_track_record(track, base_rate, coverage)
     track.assign(base_rate=base_rate).to_csv(DATA_DIR / "vote_track_record.csv")
     coverage.to_csv(DATA_DIR / "vote_episode_coverage.csv")
-    perf_chart = charts.plot_shadow_performance(shadow_perf)
+    perf_both = (shadow_perf_v2.merge(shadow_perf[["held_month", "live"]], on="held_month")
+                 if not shadow_perf_v2.empty and not shadow_perf.empty else pd.DataFrame())
+    perf_chart = charts.plot_shadow_performance(perf_both)
     for name in charts.OBSOLETE_ASSETS:  # charts the dashboard no longer shows
         (ASSET_DIR / name).unlink(missing_ok=True)
     (DATA_DIR / "forward_returns_by_fci_quartile.csv").unlink(missing_ok=True)

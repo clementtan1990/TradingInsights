@@ -7,7 +7,7 @@ goes through the same tests, so results are comparable and cannot be cherry-pick
 ## The framework the indicators feed
 
 - **Cadence:** monthly. Signals are computed from month-end data, and positions are
-  reviewed once a month (the dashboard rebuilds on the 20th).
+  reviewed once a month (the dashboard rebuilds on the 3rd US trading day of the month).
 - **Votes:** each indicator is a *vote* in [0, 1]. 1 means risk-on, 0 means risk-off,
   and values in between mean partial exposure (for example volatility targeting). A
   vote uses only data public at month end, with release lags applied.

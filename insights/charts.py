@@ -115,7 +115,7 @@ def strategy_returns(panel: pd.DataFrame, exposures: pd.DataFrame) -> pd.DataFra
         "trend": panel["trend_ret"],
         "live": panel["fci_trend_ret"],
     }
-    for k in ("suite_v1", "suite_v1_core50", "suite_v2"):
+    for k in ("suite_v2",):
         if k not in exposures or exposures[k].isna().all():
             continue
         out[k] = run_overlay(exposures[k], panel["ndx_ret"], panel["cash_ret"], cost=COST_PER_TURNOVER)["ret"]
@@ -264,7 +264,7 @@ def plot_equity(R: pd.DataFrame, fname="strategy_equity_curve.png", names=None):
 
 
 # ---------------------------------------------------------------- 4. drawdown small multiples
-def plot_drawdown(R: pd.DataFrame, keys=("buy_hold", "trend", "live", "suite_v1", "suite_v2"), fname="drawdown.png", names=None):
+def plot_drawdown(R: pd.DataFrame, keys=("buy_hold", "trend", "live", "suite_v2"), fname="drawdown.png", names=None):
     _, dd = equity_and_drawdown(R)
     keys = [k for k in keys if k in dd]
     fig, axes = plt.subplots(len(keys), 1, figsize=(10, 2 * len(keys)), sharex=True, sharey=True)
@@ -286,7 +286,7 @@ def plot_drawdown(R: pd.DataFrame, keys=("buy_hold", "trend", "live", "suite_v1"
 
 
 # ---------------------------------------------------------------- 5. exposure history
-def plot_exposure_history(exposures: pd.DataFrame, years: int = 10, keys=("live", "suite_v1", "suite_v2"),
+def plot_exposure_history(exposures: pd.DataFrame, years: int = 10, keys=("live", "suite_v2"),
                           asset="QQQ", fname="exposure_history.png", names=None):
     keys = [k for k in keys if k in exposures and exposures[k].notna().any()]
     E = exposures.dropna(subset=list(keys))
@@ -317,7 +317,6 @@ def plot_vote_heatmap(votes: pd.DataFrame, exposures: pd.DataFrame, months: int 
     rows = [(k, l) for k, l in rows if k in V and V[k].notna().any()]
     n = len(V)
     extra = extra or [("volscale", "Vol Scaler", lambda v: f"{v:.2f}"),
-                      ("suite_v1", "Suite v1 Exposure", lambda v: f"{v:.0%}"),
                       ("suite_v2", "Suite v2 Exposure", lambda v: f"{v:.0%}"),
                       ("live", "Live Rule Exposure", lambda v: f"{v:.0%}")]
     extra = [e for e in extra if e[0] == "volscale" or (e[0] in E and E[e[0]].notna().any())]
@@ -400,7 +399,6 @@ def vote_track_record(panel: pd.DataFrame, votes: pd.DataFrame, exposures: pd.Da
     tests = {
         "Trend": votes["trend"], "FCI": votes["fci"], "Yield Curve": votes["curve"],
         "Low Vol (Scaler = 1)": (votes["volscale"] >= 1).astype(float).where(votes["volscale"].notna()),
-        "Suite v1 >= 50%": (exposures["suite_v1"] >= 0.5).astype(float).where(exposures["suite_v1"].notna()),
     }
     if "suite_v2" in exposures and exposures["suite_v2"].notna().any():
         tests.update({
@@ -483,7 +481,7 @@ def plot_vote_track_record(stats: pd.DataFrame, base: float, coverage: pd.DataFr
 
 
 # ---------------------------------------------------------------- 8. shadow performance
-def plot_shadow_performance(perf: pd.DataFrame, keys=("buy_hold", "live", "suite_v1", "suite_v1_core50"),
+def plot_shadow_performance(perf: pd.DataFrame, keys=("buy_hold", "live", "suite_v2"),
                             fname="shadow_performance.png", names=None):
     """Cumulative return since the shadow log started. Needs at least 2 held months."""
     if perf is None or len(perf) < 2:

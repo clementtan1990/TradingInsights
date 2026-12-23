@@ -6,7 +6,8 @@ concurrency:
 
 on:
   schedule:
-    - cron: "0 1 20 * *"   # 9am Singapore time on the 20th of every month
+    # 9am Singapore time on days 1-7; the gate below builds only on the 3rd US trading day
+    - cron: "0 1 1-7 * *"
   workflow_dispatch:
 
 permissions:
@@ -33,13 +34,25 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt pytest
 
+      - name: Is today the 3rd US trading day?
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=$(python -m insights.schedule)" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Run tests
+        if: steps.gate.outputs.run == 'true'
         run: python -m pytest -q
 
       - name: Build dashboard
+        if: steps.gate.outputs.run == 'true'
         run: python paulsenFCI.py
 
       - name: Commit updated dashboard files
+        if: steps.gate.outputs.run == 'true'
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"

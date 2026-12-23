@@ -21,7 +21,7 @@ All decisions are recorded in `portfolio/decision_log.md`.
 | `insights/` | `config.py` (series, release lags, thresholds, costs), `data.py` (FRED download, month-end panel), `signals.py` (Paulsen 8-component FCI), `votes.py` (indicator votes, suites, append-only shadow log), `backtest.py` (overlay strategies, metrics), `charts.py` (dashboard charts), `report.py` (HTML) |
 | `tests/` | pytest suite, runs offline |
 | `docs/` | GitHub Pages output (`index.html`, `assets/*.png`, `data/*.csv`). **Generated: do not hand-edit** |
-| `.github/workflows/monthly_dashboard.yml` | Rebuilds `docs/` on the 20th of each month (needs the `FRED_API_KEY` secret) and pushes to `main` |
+| `.github/workflows/monthly_dashboard.yml` | Rebuilds `docs/` on the 3rd US trading day of each month (`insights/schedule.py`) (needs the `FRED_API_KEY` secret) and pushes to `main` |
 | `research/` | `PROTOCOL.md` (how indicators are tested and adopted), `scorecard.md` (every candidate tested), `lib/harness.py` (standard evaluation), notes, backlog, scripts |
 | `portfolio/` | Holdings and the decision log |
 

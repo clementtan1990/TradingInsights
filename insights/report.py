@@ -107,7 +107,7 @@ def suite_card(suite: dict) -> str:
     from .votes import SUITE_LABELS, VOTES
 
     V, E, log, perf, sm = suite["votes"], suite["exposures"], suite["log"], suite["perf"], suite["metrics"]
-    ready = E["suite_v1"].dropna()
+    ready = E["suite_v2"].dropna() if "suite_v2" in E else pd.Series(dtype=float)
     if ready.empty:
         return ""
     m = ready.index[-1]
@@ -127,37 +127,31 @@ def suite_card(suite: dict) -> str:
             lvl = f" <span class='note'>({LEVELS[k][1].format(V.at[m, LEVELS[k][0]])})</span>"
         return f"<td class='{'easy' if v == 1 else 'restrictive'}'>{'On' if v == 1 else 'Off'}{lvl}</td>"
 
-    def used_in(k, meta):
-        return "v2" if meta.get("suite") == "v2" else ("v1, v2" if meta["kind"] == "vote" or k == "volscale" else "")
+    def used_in(k):
+        return "Live Rule, Suite v2" if k in ("trend", "fci") else "Suite v2"
 
-    vote_rows = "".join(f"<tr><td>{escape(meta['label'])}</td><td>{meta['family']}</td><td>{used_in(k, meta)}</td>{vote_cell(k)}</tr>"
+    vote_rows = "".join(f"<tr><td>{escape(meta['label'])}</td><td>{meta['family']}</td><td>{used_in(k)}</td>{vote_cell(k)}</tr>"
                         for k, meta in VOTES.items())
-    exp_keys = [k for k in ["live", "suite_v1", "suite_v1_core50", "suite_v2", "trend_only"] if k in E and pd.notna(E.at[m, k])]
+    exp_keys = [k for k in ["live", "suite_v2", "trend_only", "buy_hold"] if k in E and pd.notna(E.at[m, k])]
     exp_rows = "".join(f"<tr><td>{escape(SUITE_LABELS[k])}</td><td>{E.at[m, k]:.0%}</td></tr>" for k in exp_keys)
-    bt = format_metrics(sm).to_html(border=0)
-
-    if log is None or log.empty:
-        log_html = "<p class='note'>The shadow log starts with the next build.</p>"
-    else:
-        perf_html = "<p class='note'>No completed month since inception yet.</p>"
-        if perf is not None and not perf.empty:
-            cum = {k: (1 + perf[k]).prod() - 1 for k in ["live", "suite_v1", "suite_v1_core50", "trend_only", "buy_hold"]}
-            perf_html = ("<table><tr><th>Since Inception (" + str(len(perf)) + " month(s))</th><th>Return</th></tr>"
-                         + "".join(f"<tr><td>{escape(SUITE_LABELS[k])}</td><td>{v:.1%}</td></tr>" for k, v in cum.items()) + "</table>")
-        tail = log.tail(12)[["signal_month", "logged_on", "trend", "fci", "curve", "volscale", "live", "suite_v1", "suite_v1_core50"]]
-        if suite.get("perf_chart"):
-            perf_html += "<img src='assets/shadow_performance.png' alt='Shadow record cumulative return'>"
-        log_html = (f"<p class='note'>Forward record started {escape(str(log['signal_month'].iloc[0]))}. Rows are appended monthly and never "
-                    f"rewritten (<code>data/shadow_log.csv</code>).</p>" + perf_html + tail.rename(columns=LOG_HEADERS).to_html(index=False, border=0))
+    from .votes import SUITE_LABELS as _L
+    keep = [_L[k] for k in ("live", "suite_v2", "trend_only", "buy_hold") if k in _L]
+    bt = format_metrics(sm.loc[[i for i in keep if i in sm.index]]).to_html(border=0)
 
     log2, perf2 = suite.get("log_v2"), suite.get("perf_v2")
     if log2 is None or log2.empty:
         log2_html = "<p class='note'>The suite v2 log starts with the next build.</p>"
     else:
-        p2 = ""
+        p2 = "<p class='note'>No completed month since inception yet.</p>"
         if perf2 is not None and not perf2.empty:
-            p2 = (f"<p class='note'>Since inception ({len(perf2)} month(s)): suite v2 {(1 + perf2['suite_v2']).prod() - 1:.1%}, "
-                  f"buy and hold {(1 + perf2['buy_hold']).prod() - 1:.1%}.</p>")
+            cum = {"suite_v2": (1 + perf2["suite_v2"]).prod() - 1, "buy_hold": (1 + perf2["buy_hold"]).prod() - 1}
+            if perf is not None and not perf.empty:  # live rule and trend from the v1 log, same held months
+                pv = perf[perf["held_month"].isin(perf2["held_month"])]
+                cum.update({k: (1 + pv[k]).prod() - 1 for k in ("live", "trend_only") if k in pv})
+            p2 = ("<table><tr><th>Since Inception (" + str(len(perf2)) + " month(s))</th><th>Return</th></tr>"
+                  + "".join(f"<tr><td>{escape(SUITE_LABELS[k])}</td><td>{v:.1%}</td></tr>" for k, v in cum.items()) + "</table>")
+        if suite.get("perf_chart"):
+            p2 += "<img src='assets/shadow_performance.png' alt='Shadow record cumulative return'>"
         cols = ["signal_month", "logged_on", "trend", "fci", "real_rate", "curve", "nfci", "volscale", "suite_v2"]
         log2_html = (f"<p class='note'>Forward record started {escape(str(log2['signal_month'].iloc[0]))} "
                      f"(<code>data/shadow_log_v2.csv</code>, append-only).</p>" + p2
@@ -166,20 +160,17 @@ def suite_card(suite: dict) -> str:
     return f"""
 <div class="card">
     <h2>Suite Monitor (Shadow Tracking): Signal {m:%b %Y}, For {nxt}</h2>
-    <p class="note">Suites v1 and v2 are <b>not</b> the live rule. They are recorded every month to build out-of-sample
+    <p class="note">Suite v2 is <b>not</b> the live rule yet. It is recorded every month to build out-of-sample
     evidence. Exposure is the share of QQQ to hold; the rest sits in cash.
-    <b>Suite v1</b>: average of trend, FCI and curve, times the vol scaler, in 10% steps.
     <b>Suite v2</b>: three equal families (price: trend; policy: FCI and real rate; markets: curve and NFCI), times
     the vol scaler, in steps of a third (0, 33%, 67%, 100%). See <code>research/notes/2026-12-23-stress-candidates.md</code>.</p>
     <h3>Votes</h3>
     <div class="scroll"><table><tr><th>Indicator</th><th>Family</th><th>Used In</th><th>Reading</th></tr>{vote_rows}</table></div>
     <h3>QQQ Exposure</h3>
     <div class="scroll"><table><tr><th>Rule</th><th>Exposure</th></tr>{exp_rows}</table></div>
-    <h3>Shadow Log: Suite v1</h3>
-    {log_html}
     <h3>Shadow Log: Suite v2</h3>
     {log2_html}
-    <h3>Backtest Of The Suites (Same Sample As The Metrics Below; In-Sample)</h3>
+    <h3>Backtest: Suite v2 Against The Live Rule And Benchmarks (Same Sample As Below; In-Sample)</h3>
     {bt}
 </div>"""
 
@@ -299,13 +290,13 @@ def build_dashboard_html(panel: pd.DataFrame, metrics: pd.DataFrame, last_obs: p
     using month-end closes. A useful vote shows a clearly higher bar when off. Bottom: whether the vote turned off
     at the market peak or within 3 months after it. Falls are measured on month-end closes from the trailing 12-month
     high, so fast crashes that recovered within the month (1998, 2020) don't appear. "Low Vol" is the volatility
-    scaler at full size; "Suite v1 &ge; 50%" treats the suite as on when it holds at least half. This looks back with
+    scaler at full size; "Suite v2 &ge; 50%" treats the suite as on when it holds at least half. This looks back with
     hindsight to judge the votes; it is not a signal. See <code>research/scorecard.md</code> for the full tests.</p>
 </div>
 
 <div class="card">
     <h2>Backtest Metrics</h2>
-    {format_metrics(metrics).to_html(index=True, border=0)}
+    {format_metrics(metrics.drop(index=[i for i in metrics.index if i.startswith("FCI <")])).to_html(index=True, border=0)}
     <p class="note">Signal at month-end, position held the following month. Out-of-market months earn
     3-month T-bills (TB3MS). Costs {COST_PER_TURNOVER:.2%} per switch. Nasdaq 100 is a price index
     (dividends excluded), which understates buy-and-hold by roughly the dividend yield.
