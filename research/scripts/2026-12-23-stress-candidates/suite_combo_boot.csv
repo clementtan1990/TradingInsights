@@ -1,0 +1,16 @@
+,,0
+COMP 1972-1986,+ real rate,1.0
+COMP 1972-1986,+ NFCI,0.7
+COMP 1972-1986,+ both,0.91
+COMP 1972-1986,+ real rate + EBP,0.74
+COMP 1972-1986,+ all three,0.54
+NDX 1987-2026,+ real rate,0.69
+NDX 1987-2026,+ NFCI,0.75
+NDX 1987-2026,+ both,0.88
+NDX 1987-2026,+ real rate + EBP,0.96
+NDX 1987-2026,+ all three,0.8
+COMP 1972-2026,+ real rate,0.96
+COMP 1972-2026,+ NFCI,0.74
+COMP 1972-2026,+ both,0.86
+COMP 1972-2026,+ real rate + EBP,0.94
+COMP 1972-2026,+ all three,0.85

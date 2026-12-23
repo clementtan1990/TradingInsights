@@ -67,3 +67,20 @@ No candidate reached the adopt bar of at least 5 of 6 checks.
 |---|---|---|---|---|---|---|---|
 | Paulsen FCI, 1970 method (< 6) | 0.51 / 0.55 | -0.03 / -0.01 / +0.22 | 2/3 | 0.84 | 2 of 6 | adopt as method; as live-rule veto: 72-86 Sharpe 0.49 vs trend 0.33 | [note](notes/2026-12-23-fci-methodology-match.md) |
 
+## Batch 3: stress and real rates (2026-12-23)
+
+| Candidate | AUC NDX / COMP | dSharpe 72-86 / 87-04 / 05-26 | Plateau | Boot P | Checks | Verdict |
+|---|---|---|---|---|---|---|
+| Real policy rate level (< 2%) | 0.62 / 0.62 | +0.19 / -0.07 / +0.09 | 3/3 | 0.88 | 4/6 | suite v2 candidate |
+| Real policy rate vs 60m avg | 0.61 / 0.67 | +0.25 / -0.10 / -0.01 | 3/3 | 0.75 | 3/6 | reject |
+| Chicago Fed NFCI level (< 0) | 0.54 / 0.60 | -0.04 / -0.07 / +0.14 | 3/3 | 0.61 | 1/6 | suite v2 candidate (in suite only) |
+| NFCI trend (12m) | 0.55 / 0.58 | +0.07 / -0.22 / +0.18 | 1/3 | 0.61 | 2/6 | reject |
+| Adjusted NFCI level | 0.58 / 0.59 | -0.18 / -0.03 / +0.12 | 1/3 | 0.54 | 1/6 | reject |
+| NFCI credit subindex trend | 0.55 / 0.57 | +0.01 / -0.13 / +0.11 | 1/3 | 0.58 | 2/6 | reject |
+| Baa-Aaa default spread trend | 0.55 / 0.51 | -0.26 / -0.01 / +0.06 | 0/3 | 0.24 | 1/6 | reject |
+| SLOOS C&I standards (< 20%) | 0.54 / 0.55 | n/a / +0.13 / +0.05 | 3/3 | 0.80 | 4/6 | needs-more-data (from 1990) |
+| Excess bond premium level (< 0.25) | 0.61 / 0.57 | -0.11 / +0.08 / +0.09 | 3/3 | 0.83 | 5/6 | reserve credit vote |
+| Excess bond premium trend | 0.52 / 0.54 | +0.01 / -0.07 / +0.10 | 2/3 | 0.61 | 2/6 | reject |
+
+Note: [stress-candidates](notes/2026-12-23-stress-candidates.md)
+

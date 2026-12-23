@@ -9,6 +9,16 @@ investment-researcher agent. The **decision** is the owner's.
 Template:
 
 ```
+
+## 2026-12-23: Research view: stress indicators and FCI method
+- FCI rebuilt to Paulsen's published method (`research/notes/2026-12-23-fci-methodology-match.md`):
+  November reads 6.33 (was 6.00), still restrictive. From 1970, the live rule (FCI AND trend) beat
+  trend alone on the unseen 1972-86 period (Sharpe 0.49 vs 0.33).
+- Stress check (`research/notes/2026-12-23-stress-candidates.md`): real policy rate 1.0% (below 2%),
+  Chicago Fed NFCI -0.43 (looser than average), excess bond premium -0.07. Credit and real rates do not
+  confirm stress. Candidate suite v2 (adds real rate and NFCI to suite v1) reads about 30% QQQ,
+  against 10% for suite v1 and 0% for the live rule.
+- Decision: pending (owner). Suite v2 shadow tracking awaits approval.
 ## YYYY-MM-DD: <SYMBOL> <action: buy/sell/trim/add/hold/set-rule>
 - Research view: <summary + link to research/notes/...>
 - Signal state: <dashboard readings at the time>
