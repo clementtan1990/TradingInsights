@@ -23,19 +23,23 @@
         .scroll { overflow-x: auto; }
         .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
         .note { color: #555; font-size: 14px; line-height: 1.5; }
-    </style>
+        .nav { display: flex; gap: 8px; margin: 4px 0 18px; flex-wrap: wrap; }
+        .nav a { padding: 6px 12px; border-radius: 16px; background: #fff; border: 1px solid #ccc; color: #222; text-decoration: none; font-size: 14px; }
+        .nav a.active { background: #222; color: #fff; border-color: #222; }
+</style>
 </head>
 <body>
 
 <h1>Financial Conditions Index Dashboard</h1>
-<p>Last Updated: 2026-12-20 05:46 UTC</p>
+
+<p>Last Updated: 2026-12-23 13:28 UTC</p>
 
 <div class="card">
     <h2>Current Regime</h2>
     <div class="grid">
         <div class="metric"><div class="metric-label">Signal Month (Latest Complete)</div><div class="metric-value">Nov 2026</div></div>
-        <div class="metric"><div class="metric-label">FCI 3m Avg</div><div class="metric-value">6.00</div></div>
-        <div class="metric"><div class="metric-label">Previous FCI</div><div class="metric-value">6.00</div></div>
+        <div class="metric"><div class="metric-label">FCI 3m Avg</div><div class="metric-value">6.33</div></div>
+        <div class="metric"><div class="metric-label">Previous FCI</div><div class="metric-value">6.33</div></div>
         <div class="metric"><div class="metric-label">Nasdaq vs 10MMA</div><div class="metric-value">Below</div></div>
         <div class="metric"><div class="metric-label">Model Signal For Dec 2026</div><div class="metric-value signal">Cash / Defensive</div></div>
     </div>
@@ -44,14 +48,16 @@
 
 <div class="card">
     <h2>Suite Monitor (Shadow Tracking): Signal Nov 2026, For Dec 2026</h2>
-    <p class="note">Suite v1 is <b>not</b> the live rule. It is recorded every month to build out-of-sample evidence.
-    Exposure is the share of QQQ to hold; the rest sits in cash. Rounded to 10% steps.
-    See <code>research/notes/2026-12-16-indicator-suite-batch1.md</code>.</p>
+    <p class="note">Suites v1 and v2 are <b>not</b> the live rule. They are recorded every month to build out-of-sample
+    evidence. Exposure is the share of QQQ to hold; the rest sits in cash.
+    <b>Suite v1</b>: average of trend, FCI and curve, times the vol scaler, in 10% steps.
+    <b>Suite v2</b>: three equal families (price: trend; policy: FCI and real rate; markets: curve and NFCI), times
+    the vol scaler, in steps of a third (0, 33%, 67%, 100%). See <code>research/notes/2026-12-23-stress-candidates.md</code>.</p>
     <h3>Votes</h3>
-    <div class="scroll"><table><tr><th>Indicator</th><th>Family</th><th>Reading</th></tr><tr><td>Nasdaq-100 Above Its 10-Month Average</td><td>Price</td><td class='restrictive'>Off</td></tr><tr><td>Paulsen FCI (3m Avg) Below 6</td><td>Policy</td><td class='restrictive'>Off</td></tr><tr><td>Yield Curve 10y-3m Positive (GS10 - TB3MS)</td><td>Rates</td><td class='easy'>On</td></tr><tr><td>Vol Scaler: Min(1, 20% / Last Month&#x27;s Realised Vol)</td><td>Volatility</td><td>0.42 <span class='note'>(Realised Vol 47%)</span></td></tr></table></div>
+    <div class="scroll"><table><tr><th>Indicator</th><th>Family</th><th>Used In</th><th>Reading</th></tr><tr><td>Nasdaq-100 Above Its 10-Month Average</td><td>Price</td><td>v1, v2</td><td class='restrictive'>Off</td></tr><tr><td>Paulsen FCI (3m Avg) Below 6</td><td>Policy</td><td>v1, v2</td><td class='restrictive'>Off</td></tr><tr><td>Real Policy Rate (Fed Funds - Core CPI) Below 2%</td><td>Policy</td><td>v2</td><td class='easy'>On <span class='note'>(1.01%)</span></td></tr><tr><td>Yield Curve 10y-3m Positive (GS10 - TB3MS)</td><td>Markets</td><td>v1, v2</td><td class='easy'>On <span class='note'>(+0.85)</span></td></tr><tr><td>Chicago Fed NFCI Below 0 (Looser Than Average)</td><td>Markets</td><td>v2</td><td class='easy'>On <span class='note'>(-0.43)</span></td></tr><tr><td>Vol Scaler: Min(1, 20% / Last Month&#x27;s Realised Vol)</td><td>Volatility</td><td>v1, v2</td><td>0.42 <span class='note'>(Realised Vol 47%)</span></td></tr></table></div>
     <h3>QQQ Exposure</h3>
-    <div class="scroll"><table><tr><th>Rule</th><th>Exposure</th></tr><tr><td>Live Rule: FCI AND Trend</td><td>0%</td></tr><tr><td>Suite v1 (Shadow): Mean(FCI, Trend, Curve) x Vol Scaler</td><td>10%</td></tr><tr><td>Suite v1 With A 50% Core</td><td>60%</td></tr><tr><td>Trend Only</td><td>0%</td></tr></table></div>
-    <h3>Shadow Log</h3>
+    <div class="scroll"><table><tr><th>Rule</th><th>Exposure</th></tr><tr><td>Live Rule: FCI AND Trend</td><td>0%</td></tr><tr><td>Suite v1 (Shadow): Mean(FCI, Trend, Curve) x Vol Scaler</td><td>10%</td></tr><tr><td>Suite v1 With A 50% Core</td><td>60%</td></tr><tr><td>Suite v2 (Shadow): Families (Trend | FCI, Real Rate | Curve, NFCI) x Vol Scaler</td><td>33%</td></tr><tr><td>Trend Only</td><td>0%</td></tr></table></div>
+    <h3>Shadow Log: Suite v1</h3>
     <p class='note'>Forward record started 2026-11. Rows are appended monthly and never rewritten (<code>data/shadow_log.csv</code>).</p><p class='note'>No completed month since inception yet.</p><table class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -80,6 +86,35 @@
     </tr>
   </tbody>
 </table>
+    <h3>Shadow Log: Suite v2</h3>
+    <p class='note'>Forward record started 2026-11 (<code>data/shadow_log_v2.csv</code>, append-only).</p><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Signal Month</th>
+      <th>Logged On</th>
+      <th>Trend</th>
+      <th>FCI</th>
+      <th>Real Rate</th>
+      <th>Curve</th>
+      <th>NFCI</th>
+      <th>Vol Scaler</th>
+      <th>Suite v2</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2026-11</td>
+      <td>2026-12-23</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>1.0</td>
+      <td>1.0</td>
+      <td>0.4233</td>
+      <td>0.3333</td>
+    </tr>
+  </tbody>
+</table>
     <h3>Backtest Of The Suites (Same Sample As The Metrics Below; In-Sample)</h3>
     <table class="dataframe">
   <thead>
@@ -99,13 +134,13 @@
     <tr>
       <th>Live Rule: FCI AND Trend</th>
       <td>481</td>
-      <td>11.3%</td>
+      <td>11.4%</td>
       <td>13.8%</td>
       <td>0.63</td>
       <td>-25.4%</td>
       <td>57.6%</td>
       <td>70</td>
-      <td>7272.2%</td>
+      <td>7346.0%</td>
     </tr>
     <tr>
       <th>Suite v1 (Shadow): Mean(FCI, Trend, Curve) x Vol Scaler</th>
@@ -115,8 +150,8 @@
       <td>0.68</td>
       <td>-33.4%</td>
       <td>71.2%</td>
-      <td>239</td>
-      <td>11060.4%</td>
+      <td>238</td>
+      <td>11095.3%</td>
     </tr>
     <tr>
       <th>Suite v1 With A 50% Core</th>
@@ -126,8 +161,19 @@
       <td>0.62</td>
       <td>-59.1%</td>
       <td>84.1%</td>
-      <td>178</td>
-      <td>15341.6%</td>
+      <td>177</td>
+      <td>15374.6%</td>
+    </tr>
+    <tr>
+      <th>Suite v2 (Shadow): Families (Trend | FCI, Real Rate | Curve, NFCI) x Vol Scaler</th>
+      <td>481</td>
+      <td>12.5%</td>
+      <td>14.2%</td>
+      <td>0.69</td>
+      <td>-26.9%</td>
+      <td>71.7%</td>
+      <td>143</td>
+      <td>11093.0%</td>
     </tr>
     <tr>
       <th>Trend Only</th>
@@ -162,7 +208,7 @@
 </div>
 <div class="card">
     <h2>Data Freshness</h2>
-    <table><tr><th>Series</th><th>FRED</th><th>Last Obs</th><th>Last Complete Month</th><th>Release Lag (m)</th></tr><tr><td>10y Treasury Yield</td><td>DGS10</td><td>2026-12-17</td><td>Nov 2026</td><td>0</td></tr><tr><td>2y Treasury Yield</td><td>DGS2</td><td>2026-12-17</td><td>Nov 2026</td><td>0</td></tr><tr><td>Federal Deficit</td><td>MTSDS133FMS</td><td>2026-11-01</td><td>Nov 2026</td><td>1</td></tr><tr><td>Real M2</td><td>M2REAL</td><td>2026-10-01</td><td>Oct 2026</td><td>1</td></tr><tr><td>Oil (WTI)</td><td>WTISPLC</td><td>2026-11-01</td><td>Nov 2026</td><td>1</td></tr><tr><td>CPI</td><td>CPIAUCSL</td><td>2026-11-01</td><td>Nov 2026</td><td>1</td></tr><tr><td>Hourly Wage (Nominal)</td><td>AHETPI</td><td>2026-11-01</td><td>Nov 2026</td><td>1</td></tr><tr><td>NBER Recessions</td><td>USREC</td><td>2026-11-01</td><td>Nov 2026</td><td>-</td></tr><tr><td>Nasdaq 100</td><td>NASDAQ100</td><td>2026-12-18</td><td>Nov 2026</td><td>0</td></tr><tr><td>3m T-Bill</td><td>TB3MS</td><td>2026-11-01</td><td>Nov 2026</td><td>-</td></tr><tr><td>10y Treasury (Monthly Avg)</td><td>GS10</td><td>2026-11-01</td><td>Nov 2026</td><td>-</td></tr></table>
+    <table><tr><th>Series</th><th>FRED</th><th>Last Obs</th><th>Last Complete Month</th><th>Release Lag (m)</th></tr><tr><td>10y Treasury Yield</td><td>DGS10</td><td>2026-12-21</td><td>Nov 2026</td><td>0</td></tr><tr><td>2y Treasury Yield</td><td>DGS2</td><td>2026-12-21</td><td>Nov 2026</td><td>0</td></tr><tr><td>Federal Deficit</td><td>MTSDS133FMS</td><td>2026-11-01</td><td>Nov 2026</td><td>1</td></tr><tr><td>Real M2</td><td>M2REAL</td><td>2026-11-01</td><td>Nov 2026</td><td>1</td></tr><tr><td>Oil (WTI)</td><td>WTISPLC</td><td>2026-11-01</td><td>Nov 2026</td><td>1</td></tr><tr><td>CPI</td><td>CPIAUCSL</td><td>2026-11-01</td><td>Nov 2026</td><td>1</td></tr><tr><td>Hourly Wage, Production Workers</td><td>AHETPI</td><td>2026-11-01</td><td>Nov 2026</td><td>1</td></tr><tr><td>Hourly Wage, All Private</td><td>CES0500000003</td><td>2026-11-01</td><td>Nov 2026</td><td>1</td></tr><tr><td>1y Treasury Yield (Pre-1976 Proxy)</td><td>DGS1</td><td>2026-12-21</td><td>Nov 2026</td><td>0</td></tr><tr><td>Federal Deficit, NIPA (Pre-1981 Proxy)</td><td>FGDEF</td><td>2026-07-01</td><td>Jul 2026</td><td>4</td></tr><tr><td>NBER Recessions</td><td>USREC</td><td>2026-11-01</td><td>Nov 2026</td><td>-</td></tr><tr><td>Nasdaq 100</td><td>NASDAQ100</td><td>2026-12-22</td><td>Nov 2026</td><td>0</td></tr><tr><td>3m T-Bill</td><td>TB3MS</td><td>2026-11-01</td><td>Nov 2026</td><td>-</td></tr><tr><td>10y Treasury (Monthly Avg)</td><td>GS10</td><td>2026-11-01</td><td>Nov 2026</td><td>-</td></tr><tr><td>Fed Funds Rate (Monthly Avg)</td><td>FEDFUNDS</td><td>2026-11-01</td><td>Nov 2026</td><td>0</td></tr><tr><td>Core CPI</td><td>CPILFESL</td><td>2026-11-01</td><td>Nov 2026</td><td>1</td></tr><tr><td>Chicago Fed NFCI</td><td>NFCI</td><td>2026-12-16</td><td>Nov 2026</td><td>0</td></tr></table>
     <p class="note">Incomplete months are dropped. Macro inputs are shifted by their release lag so each
     month's signal only uses data published by that month's end.</p>
 </div>
@@ -179,6 +225,15 @@
     <h2>Last 3 Years</h2>
     <img src="assets/recent.png" alt="Nasdaq 100, 10-month average and FCI, last 3 years">
     <p class="note">Shaded months are when the live rule (FCI and trend both on) said hold cash.</p>
+</div>
+
+<div class="card">
+    <h2>FCI Since 1970</h2>
+    <img src="assets/fci_history.png" alt="FCI since 1970 with recessions">
+    <p class="note">Built as in Paulsen's September 2026 article: a count of eight components that are
+    restrictive versus 12 months earlier, averaged over 3 months. Each input is delayed until it would have
+    been published, so readings arrive about a month later than in his charts. Before 1976 the 1-year yield
+    stands in for the 2-year, and before 1981 the national-accounts deficit for the Treasury one.</p>
 </div>
 
 <div class="card">
@@ -257,18 +312,18 @@
       <td>-67.9%</td>
       <td>76.5%</td>
       <td>21</td>
-      <td>18456.0%</td>
+      <td>18641.8%</td>
     </tr>
     <tr>
       <th>FCI + 10MMA (Current Model)</th>
       <td>481</td>
-      <td>11.3%</td>
+      <td>11.4%</td>
       <td>13.8%</td>
       <td>0.63</td>
       <td>-25.4%</td>
       <td>57.6%</td>
       <td>70</td>
-      <td>7272.2%</td>
+      <td>7346.0%</td>
     </tr>
   </tbody>
 </table>
