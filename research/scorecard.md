@@ -102,4 +102,4 @@ Note: [graduated-rules](notes/2026-12-23-graduated-rules.md)
 | Main Street Meter trend (12m) | 1 of 6 checks | reject |
 
 Note: [attribution-and-main-street-meter](notes/2026-12-24-attribution-and-main-street-meter.md)
-
+| 2026-12-24 | Daily-refreshed signals (trend daily, macro votes on release day, daily FCI) | timing | reject | Monthly suite v2 Sharpe 0.70 / -31% / 3.1 trades vs daily 0.65-0.67 / -36% / 8-12 trades; fast trend exit adds nothing inside the suite | daily-signals |
